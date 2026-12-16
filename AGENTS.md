@@ -62,8 +62,7 @@ Full convention: [Baton/ACCESSIBILITY.md](https://github.com/OpenLyceum/Baton/bl
 
 ## Compliance carve-outs
 
-- **Grouped constants.** `RelativisticDynamicsConstants.ts` uses topical `as const` objects rather
-  than a flat list of exports, as SpecialRelativity does.
+None.
 
 ## Commands
 
