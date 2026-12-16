@@ -208,6 +208,12 @@
         "workedExampleHelp": "Va al instante en que un electrón ha sido acelerado por 2,00 megavoltios, de modo que su energía cinética es 2,00 MeV.",
         "restart": "Reiniciar",
         "restartHelp": "Devuelve la partícula al inicio de la pista."
+      },
+      "responses": {
+        "workedExample": "Salto al ejemplo resuelto: electrón con energía cinética de 2,00 MeV.",
+        "bertozziShown": "Mediciones de Bertozzi (1964) mostradas en la gráfica.",
+        "bertozziHidden": "Mediciones de Bertozzi (1964) ocultas.",
+        "restarted": "Partícula devuelta al inicio de la pista."
       }
     },
     "energyMomentum": {
@@ -229,6 +235,9 @@
         "quantitySliderHelp": "Ajusta el movimiento de la partícula mediante la magnitud elegida.",
         "observerSpeed": "Rapidez del observador",
         "observerSpeedHelp": "Rapidez de un observador que se mueve en la dirección de la partícula, como fracción de c. Positiva: en el mismo sentido que la partícula."
+      },
+      "responses": {
+        "statePattern": "Rapidez {{speed}}, energía total {{energy}}, energía cinética {{kinetic}}."
       }
     },
     "collisions": {
@@ -257,6 +266,12 @@
         "showNewton": "Mostrar el momento de Newton",
         "restart": "Reiniciar",
         "restartHelp": "Devuelve los cuerpos al inicio de la animación."
+      },
+      "responses": {
+        "presetLoaded": "Ejemplo cargado.",
+        "modeElastic": "Colisión elástica seleccionada. Los cuerpos rebotan conservando su masa en reposo.",
+        "modeInelastic": "Colisión perfectamente inelástica seleccionada. Los cuerpos quedan unidos en un solo cuerpo compuesto.",
+        "restarted": "Cuerpos devueltos al inicio de la animación."
       }
     },
     "thresholds": {
@@ -280,6 +295,9 @@
         "beamEnergyHelp": "Ajusta la energía cinética del haz, de cero a tres veces el umbral.",
         "goToThreshold": "Ir al umbral",
         "goToThresholdHelp": "Pone el haz exactamente a la energía umbral."
+      },
+      "responses": {
+        "atThreshold": "Haz ajustado a la energía umbral."
       }
     }
   },

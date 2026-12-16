@@ -90,6 +90,10 @@ export const createCheckbox = (
   labelProperty: TReadOnlyProperty<string>,
   accessibleName: TReadOnlyProperty<string>,
   width = CONTROL_WIDTH,
+  contextResponses?: {
+    checked?: TReadOnlyProperty<string>;
+    unchecked?: TReadOnlyProperty<string>;
+  },
 ): Checkbox =>
   new Checkbox(
     property,
@@ -102,6 +106,8 @@ export const createCheckbox = (
       checkboxColor: RelativisticDynamicsColors.textColorProperty,
       checkboxColorBackground: RelativisticDynamicsColors.panelBackgroundColorProperty,
       accessibleName,
+      ...(contextResponses?.checked ? { accessibleContextResponseChecked: contextResponses.checked } : {}),
+      ...(contextResponses?.unchecked ? { accessibleContextResponseUnchecked: contextResponses.unchecked } : {}),
     },
   );
 
@@ -114,6 +120,7 @@ export const createPushButton = (
   config: {
     accessibleName: TReadOnlyProperty<string>;
     accessibleHelpText: TReadOnlyProperty<string>;
+    accessibleContextResponse?: TReadOnlyProperty<string>;
     enabledProperty?: TReadOnlyProperty<boolean>;
     listener: () => void;
     maxTextWidth?: number;
@@ -130,6 +137,7 @@ export const createPushButton = (
     // Spread rather than assign: `exactOptionalPropertyTypes` rejects an explicit
     // undefined, and "always enabled" must mean "absent".
     ...(config.enabledProperty ? { enabledProperty: config.enabledProperty } : {}),
+    ...(config.accessibleContextResponse ? { accessibleContextResponse: config.accessibleContextResponse } : {}),
     listener: config.listener,
     accessibleName: config.accessibleName,
     accessibleHelpText: config.accessibleHelpText,

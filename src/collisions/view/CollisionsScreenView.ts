@@ -16,6 +16,7 @@ import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, VBox } from "scenerystack/scenery";
 import { ResetAllButton, RestartButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
@@ -64,7 +65,9 @@ export class CollisionsScreenView extends ScreenView {
     const bounds = this.layoutBounds;
     const sm = StringManager.getInstance();
     const strings = sm.getCollisionsStrings();
-    const a11y = sm.getCollisionsA11yStrings().controls;
+    const a11yAll = sm.getCollisionsA11yStrings();
+    const a11y = a11yAll.controls;
+    const a11yResponses = a11yAll.responses;
 
     // ── Left column: play area, momentum diagram, invariants ─────────────────
     const playArea = new CollisionPlayAreaNode(model, PLAY_WIDTH, PLAY_HEIGHT);
@@ -204,16 +207,19 @@ export class CollisionsScreenView extends ScreenView {
       createPushButton(strings.presets.derivationStringProperty, {
         accessibleName: strings.presets.derivationStringProperty,
         accessibleHelpText: a11y.presetHelpStringProperty,
+        accessibleContextResponse: a11yResponses.presetLoadedStringProperty,
         listener: () => model.applyDerivationPreset(),
       }),
       createPushButton(strings.presets.targetAtRestStringProperty, {
         accessibleName: strings.presets.targetAtRestStringProperty,
         accessibleHelpText: a11y.presetHelpStringProperty,
+        accessibleContextResponse: a11yResponses.presetLoadedStringProperty,
         listener: () => model.applyTargetAtRestPreset(),
       }),
       createPushButton(strings.presets.headOnStringProperty, {
         accessibleName: strings.presets.headOnStringProperty,
         accessibleHelpText: a11y.presetHelpStringProperty,
+        accessibleContextResponse: a11yResponses.presetLoadedStringProperty,
         listener: () => model.applyHeadOnPreset(),
       }),
     ];
@@ -333,6 +339,7 @@ export class CollisionsScreenView extends ScreenView {
       listener: () => model.restart(),
       accessibleName: a11y.restartStringProperty,
       accessibleHelpText: a11y.restartHelpStringProperty,
+      accessibleContextResponse: a11yResponses.restartedStringProperty,
     });
     const timeRow = new HBox({
       spacing: COLLISIONS_VIEW.TIME_ROW_SPACING,
@@ -378,5 +385,12 @@ export class CollisionsScreenView extends ScreenView {
         ],
       }),
     ];
+
+    const modeUtterance = new Utterance();
+    model.modeProperty.lazyLink((mode) => {
+      modeUtterance.alert =
+        mode === "elastic" ? a11yResponses.modeElasticStringProperty : a11yResponses.modeInelasticStringProperty;
+      this.addAccessibleContextResponse(modeUtterance);
+    });
   }
 }

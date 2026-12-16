@@ -208,6 +208,12 @@
         "workedExampleHelp": "Jumps to the moment an electron has been accelerated through 2.00 megavolts, so its kinetic energy is 2.00 MeV.",
         "restart": "Restart",
         "restartHelp": "Returns the particle to the start of the track."
+      },
+      "responses": {
+        "workedExample": "Jumped to 2.00 MeV kinetic energy for an electron.",
+        "bertozziShown": "Bertozzi's 1964 measurements shown on the chart.",
+        "bertozziHidden": "Bertozzi's 1964 measurements hidden.",
+        "restarted": "Particle returned to the start of the track."
       }
     },
     "energyMomentum": {
@@ -229,6 +235,9 @@
         "quantitySliderHelp": "Sets the particle's motion through the chosen quantity.",
         "observerSpeed": "Observer speed",
         "observerSpeedHelp": "Speed of an observer moving along the particle's direction, as a fraction of c. Positive means moving the same way as the particle."
+      },
+      "responses": {
+        "statePattern": "Speed {{speed}}, total energy {{energy}}, kinetic energy {{kinetic}}."
       }
     },
     "collisions": {
@@ -257,6 +266,12 @@
         "showNewton": "Show Newton's momentum",
         "restart": "Restart",
         "restartHelp": "Returns the bodies to the start of the run."
+      },
+      "responses": {
+        "presetLoaded": "Preset loaded.",
+        "modeElastic": "Elastic collision selected. Bodies bounce and keep their rest masses.",
+        "modeInelastic": "Perfectly inelastic collision selected. Bodies stick together into one composite body.",
+        "restarted": "Bodies returned to the start of the run."
       }
     },
     "thresholds": {
@@ -280,6 +295,9 @@
         "beamEnergyHelp": "Sets the kinetic energy of the beam, from zero to three times the threshold.",
         "goToThreshold": "Go to threshold",
         "goToThresholdHelp": "Sets the beam exactly to the threshold energy."
+      },
+      "responses": {
+        "atThreshold": "Beam set to threshold energy."
       }
     }
   },

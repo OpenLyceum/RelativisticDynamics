@@ -63,7 +63,9 @@ export class AccelerateScreenView extends ScreenView {
     const sm = StringManager.getInstance();
     const common = sm.getCommonStrings();
     const strings = sm.getAccelerateStrings();
-    const a11y = sm.getAccelerateA11yStrings().controls;
+    const a11yAll = sm.getAccelerateA11yStrings();
+    const a11y = a11yAll.controls;
+    const a11yResponses = a11yAll.responses;
 
     // ── Play area ──────────────────────────────────────────────────────────────
     const track = new AccelerateTrackNode(model, preferences.showNewtonProperty, PLAY_AREA_WIDTH);
@@ -123,11 +125,17 @@ export class AccelerateScreenView extends ScreenView {
       model.showBertozziProperty,
       strings.showBertozziStringProperty,
       a11y.showBertozziStringProperty,
+      undefined,
+      {
+        checked: a11yResponses.bertozziShownStringProperty,
+        unchecked: a11yResponses.bertozziHiddenStringProperty,
+      },
     );
     bertozziCheckbox.enabledProperty = new DerivedProperty([model.particleProperty], (p) => p === "electron");
     const workedExampleButton = createPushButton(strings.workedExampleStringProperty, {
       accessibleName: a11y.workedExampleStringProperty,
       accessibleHelpText: a11y.workedExampleHelpStringProperty,
+      accessibleContextResponse: a11yResponses.workedExampleStringProperty,
       listener: () => model.showWorkedExample(),
     });
 
@@ -220,6 +228,7 @@ export class AccelerateScreenView extends ScreenView {
       listener: () => model.restart(),
       accessibleName: a11y.restartStringProperty,
       accessibleHelpText: a11y.restartHelpStringProperty,
+      accessibleContextResponse: a11yResponses.restartedStringProperty,
     });
     const timeRow = new HBox({
       spacing: ACCELERATE_VIEW.TIME_ROW_SPACING,

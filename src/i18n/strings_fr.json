@@ -208,6 +208,12 @@
         "workedExampleHelp": "Va à l'instant où un électron a été accéléré par 2,00 mégavolts : son énergie cinétique vaut alors 2,00 MeV.",
         "restart": "Recommencer",
         "restartHelp": "Ramène la particule au départ de la piste."
+      },
+      "responses": {
+        "workedExample": "Saut à l'exemple résolu : électron d'énergie cinétique 2,00 MeV.",
+        "bertozziShown": "Mesures de Bertozzi (1964) affichées sur le graphique.",
+        "bertozziHidden": "Mesures de Bertozzi (1964) masquées.",
+        "restarted": "Particule ramenée au départ de la piste."
       }
     },
     "energyMomentum": {
@@ -229,6 +235,9 @@
         "quantitySliderHelp": "Règle le mouvement de la particule par la grandeur choisie.",
         "observerSpeed": "Vitesse de l'observateur",
         "observerSpeedHelp": "Vitesse d'un observateur qui se déplace dans la direction de la particule, en fraction de c. Positive : dans le même sens que la particule."
+      },
+      "responses": {
+        "statePattern": "Vitesse {{speed}}, énergie totale {{energy}}, énergie cinétique {{kinetic}}."
       }
     },
     "collisions": {
@@ -257,6 +266,12 @@
         "showNewton": "Afficher la quantité de mouvement de Newton",
         "restart": "Recommencer",
         "restartHelp": "Ramène les corps au début de l'animation."
+      },
+      "responses": {
+        "presetLoaded": "Exemple prédéfini chargé.",
+        "modeElastic": "Collision élastique sélectionnée. Les corps rebondissent en conservant leur masse au repos.",
+        "modeInelastic": "Collision parfaitement inélastique sélectionnée. Les corps restent accrochés en un seul corps composé.",
+        "restarted": "Corps ramenés au début de l'animation."
       }
     },
     "thresholds": {
@@ -280,6 +295,9 @@
         "beamEnergyHelp": "Règle l'énergie cinétique du faisceau, de zéro à trois fois le seuil.",
         "goToThreshold": "Aller au seuil",
         "goToThresholdHelp": "Règle le faisceau exactement à l'énergie de seuil."
+      },
+      "responses": {
+        "atThreshold": "Faisceau réglé à l'énergie de seuil."
       }
     }
   },

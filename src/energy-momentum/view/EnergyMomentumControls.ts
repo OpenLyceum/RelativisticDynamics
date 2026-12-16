@@ -14,6 +14,7 @@
 
 import { DerivedProperty, NumberProperty } from "scenerystack/axon";
 import { Dimension2, Range } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { type Node, Text, VBox } from "scenerystack/scenery";
 import { HSlider } from "scenerystack/sun";
 import { RelativisticDynamicsPanel } from "../../common/RelativisticDynamicsPanel.js";
@@ -45,7 +46,9 @@ export class EnergyMomentumControls {
     const sm = StringManager.getInstance();
     const common = sm.getCommonStrings();
     const strings = sm.getEnergyMomentumStrings();
-    const a11y = sm.getEnergyMomentumA11yStrings().controls;
+    const a11yAll = sm.getEnergyMomentumA11yStrings();
+    const a11y = a11yAll.controls;
+    const a11yResponses = a11yAll.responses;
     const q = common.quantities;
 
     // ── Particle ──────────────────────────────────────────────────────────────
@@ -179,7 +182,15 @@ export class EnergyMomentumControls {
       accessibleName: a11y.quantitySliderStringProperty,
       accessibleHelpText: a11y.quantitySliderHelpStringProperty,
       pdomCreateAriaValueText: () => selectedValueProperty.value,
-      pdomDependencies: [selectedValueProperty],
+      pdomCreateContextResponseAlert: () => {
+        const state = model.labStateProperty.value;
+        return StringUtils.fillIn(a11yResponses.statePatternStringProperty.value, {
+          speed: `${formatBeta(state.beta)} c`,
+          energy: formatEnergy(state.energy, ENERGY_MOMENTUM_VIEW.ENERGY_DIGITS),
+          kinetic: formatEnergy(state.kineticEnergy, ENERGY_MOMENTUM_VIEW.KINETIC_DIGITS),
+        });
+      },
+      pdomDependencies: [selectedValueProperty, a11yResponses.statePatternStringProperty],
     });
 
     this.setPanel = new RelativisticDynamicsPanel(

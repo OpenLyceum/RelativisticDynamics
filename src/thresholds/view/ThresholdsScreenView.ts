@@ -23,7 +23,7 @@ import { StringManager } from "../../i18n/StringManager.js";
 import RelativisticDynamicsColors from "../../RelativisticDynamicsColors.js";
 import { CONTROL_WIDTH, FONTS, SCREEN_VIEW_MARGIN, THRESHOLDS_VIEW } from "../../RelativisticDynamicsConstants.js";
 
-import { BeamConfiguration, REACTIONS, type Reaction, type ReactionId } from "../model/reactions.js";
+import { BeamConfiguration, REACTIONS, type Reaction, type ReactionId, Verdict } from "../model/reactions.js";
 import type { ThresholdsModel } from "../model/ThresholdsModel.js";
 import { AvailableEnergyChartNode } from "./AvailableEnergyChartNode.js";
 import { AvailableEnergyNode } from "./AvailableEnergyNode.js";
@@ -47,7 +47,10 @@ export class ThresholdsScreenView extends ScreenView {
     const bounds = this.layoutBounds;
     const sm = StringManager.getInstance();
     const strings = sm.getThresholdsStrings();
-    const a11y = sm.getThresholdsA11yStrings().controls;
+    const a11yAll = sm.getThresholdsA11yStrings();
+    const a11y = a11yAll.controls;
+    const a11yResponses = a11yAll.responses;
+    const verdicts = a11yAll.verdicts;
     const names = strings.reactionNames;
     const nameOf: Record<ReactionId, TReadOnlyProperty<string>> = {
       antiproton: names.antiprotonStringProperty,
@@ -163,13 +166,28 @@ export class ThresholdsScreenView extends ScreenView {
       accessibleName: a11y.beamEnergyStringProperty,
       accessibleHelpText: a11y.beamEnergyHelpStringProperty,
       pdomCreateAriaValueText: () => beamValueProperty.value,
-      pdomDependencies: [beamValueProperty],
+      pdomCreateContextResponseAlert: () => {
+        const verdict = model.verdictProperty.value;
+        return verdict === Verdict.ALLOWED
+          ? verdicts.allowedStringProperty.value
+          : verdict === Verdict.FORBIDDEN
+            ? verdicts.forbiddenStringProperty.value
+            : verdicts.belowThresholdStringProperty.value;
+      },
+      pdomDependencies: [
+        beamValueProperty,
+        model.verdictProperty,
+        verdicts.allowedStringProperty,
+        verdicts.belowThresholdStringProperty,
+        verdicts.forbiddenStringProperty,
+      ],
     });
     // Tick at threshold (one third of the way along, by construction).
     beamSlider.addMajorTick(1 / 3);
     const thresholdButton = createPushButton(strings.goToThresholdStringProperty, {
       accessibleName: a11y.goToThresholdStringProperty,
       accessibleHelpText: a11y.goToThresholdHelpStringProperty,
+      accessibleContextResponse: a11yResponses.atThresholdStringProperty,
       listener: () => model.goToThreshold(),
     });
     const beamPanel = new RelativisticDynamicsPanel(
