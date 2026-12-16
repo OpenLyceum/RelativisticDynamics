@@ -12,9 +12,10 @@ Every result named here is pinned by a unit test in `tests/`.
   β = p/E, because β loses precision near 1 long before E and p do. Speeds from velocity inputs
   are clamped below 1 − 10⁻⁸.
 - **A four-momentum is planar,** (E, pₓ, p_y). Boosts may point in any direction in the plane.
-- The boost convention matches the SpecialRelativity sim: an event there is (x, ct), a
-  four-momentum here is (p, E) in the same roles. SpecialRelativity's `lorentz.ts` clamps β to
-  0.99 for diagram legibility, too low for dynamics, so this sim has its own module.
+- The boost convention matches the sibling `SpecialRelativity` sim: an event there is (x, ct), a
+  four-momentum here is (p, E) in the same roles. `SpecialRelativity`'s external
+  `src/common/model/lorentz.ts` clamps β to 0.99 for diagram legibility, too low for dynamics, so
+  this sim has its own module (`src/common/model/kinematics.ts`).
 
 ## Core relations (`kinematics.ts`)
 

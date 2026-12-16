@@ -6,13 +6,14 @@ How the code is put together and why. Physics and data: [`model.md`](model.md).
 
 ```
 src/
+  RelativisticDynamics{Colors,Constants,Namespace}.ts
   common/
     model/kinematics.ts        pure relativistic dynamics (no SceneryStack except Vector2)
     model/particles.ts         particle table: rest energy, charge, symbol
     view/ChartFrameNode.ts     bamboo chart frame shared by every chart
     view/chartUtils.ts         nice tick steps, energy/β/significant-figure formatting
     view/controlHelpers.ts     themed NumberControl, radio group, checkbox, push button, readout row
-    RelativisticDynamicsScreenIcons.ts
+    RelativisticDynamics{ButtonOptions,Panel,ScreenIcons}.ts
   accelerate/       model/acceleration.ts (pure), AccelerateModel; Track, Charts, ScreenView
   energy-momentum/  EnergyMomentumModel; Triangle, Diagram, Readout, Controls, ScreenView
   collisions/       model/collisionGeometry.ts (pure), CollisionsModel; PlayArea, ConservationPanel,
@@ -38,8 +39,18 @@ src/
   `EnergyMomentumReadoutNode`) dispose their whole subtree, because child Texts listen to
   localized strings; the memory-leak suite builds them against one shared model to prove it.
 
+- **Grouped constants.** `src/RelativisticDynamicsConstants.ts` organizes physical, layout, and UI
+  numbers into topical `as const` domain blocks (`MASS_MEV`, `ACCELERATE`, `BERTOZZI`,
+  `ENERGY_MOMENTUM`, `COLLISIONS`, `THRESHOLDS`, `KINEMATICS`, `PANEL`, `CHART`, `CONTROLS`,
+  `PREFERENCES`, `SCREEN_ICONS`, `*_VIEW`, `FONTS`) rather than per-file settings bags.
+
 ## Things that bit
 
+- **Zero-length `ArrowNode` crash.** `ArrowNode` normalizes its direction vector and throws
+  `"Cannot normalize a zero-magnitude vector"` if given equal tail and tip (a body at rest,
+  threshold products stationary in the CM frame, or a collapsed momentum chain).
+  `CollisionPlayAreaNode.ts`, `MomentumDiagramNode.ts`, and `ReactionFrameNode.ts` skip
+  `setTailAndTip(...)` whenever the arrow is hidden.
 - **Bamboo tick sets and big range changes.** `ChartFrameNode.setRanges` parks every grid, tick and
   label spacing at a huge value before changing the chart ranges, then sets the new spacing. Without
   that, a range jumping from 1 MeV to 17 GeV is briefly drawn with the old spacing, creating tens
@@ -67,3 +78,16 @@ significant figures so it changes in readable steps), an explicit `pdomOrder` en
 and a `*KeyboardHelpContent` listing the sections the screen uses (basic actions, sliders, time
 controls, and draggable items on Collisions). The Set and beam sliders run over a fraction and
 report the physical value through `pdomCreateAriaValueText`.
+
+## Testing
+
+Requires Node 26 (`engines.node` and `devEngines.runtime`).
+
+- `npm test` — Vitest physics and regression suite (`tests/kinematics.test.ts`,
+  `tests/acceleration.test.ts`, `tests/collisions.test.ts`, `tests/reactions.test.ts`,
+  `tests/memory-leak.test.ts`)
+- `npm run test:fuzz` (`tests/fuzz/fuzz.spec.ts`) — Playwright pointer and keyboard fuzz smoke
+- `npm run test:soak` (`tests/soak/headless.soak.ts`, `tests/soak/browser.spec.ts`) — headless and
+  browser memory-leak soaks
+- `npm run check:architecture` (dependency-cruiser), `npm run test:architecture`
+  (`tests/*.node-test.ts`), and `npm run check:unused` (Knip)
