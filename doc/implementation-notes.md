@@ -23,7 +23,7 @@ src/
   preferences/      showNewton preference (?hideNewton)
 ```
 
-## Principles
+## Key design decisions
 
 - **Pure physics, thin models.** Every formula lives in a pure module (`kinematics.ts`,
   `acceleration.ts`, `collisionGeometry.ts`, `reactions.ts`) that the tests exercise directly.
@@ -81,13 +81,6 @@ report the physical value through `pdomCreateAriaValueText`.
 
 ## Testing
 
-Requires Node 26 (`engines.node` and `devEngines.runtime`).
-
 - `npm test` — Vitest physics and regression suite (`tests/kinematics.test.ts`,
   `tests/acceleration.test.ts`, `tests/collisions.test.ts`, `tests/reactions.test.ts`,
-  `tests/memory-leak.test.ts`)
-- `npm run test:fuzz` (`tests/fuzz/fuzz.spec.ts`) — Playwright pointer and keyboard fuzz smoke
-- `npm run test:soak` (`tests/soak/headless.soak.ts`, `tests/soak/browser.spec.ts`) — headless and
-  browser memory-leak soaks
-- `npm run check:architecture` (dependency-cruiser), `npm run test:architecture`
-  (`tests/*.node-test.ts`), and `npm run check:unused` (Knip)
+  `tests/memory-leak.test.ts`).

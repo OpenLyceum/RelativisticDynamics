@@ -1,7 +1,17 @@
 # Model — Relativistic Dynamics
 
 The physics behind each screen, the units, the simplifications, and where the numbers come from.
-Every result named here is pinned by a unit test in `tests/`.
+Every result named here is pinned by a unit test in `tests/`. Architecture and implementation
+details are in [implementation-notes.md](./implementation-notes.md).
+
+## Overview
+
+Relativistic Dynamics explores relativistic momentum, energy and invariant mass across four screens
+— **Accelerate** (constant-force hyperbolic motion vs Newtonian `u = Ft/m`, paired with Bertozzi's
+1964 electron time-of-flight measurements), **Energy–Momentum** (the invariant mass shell
+`E² = (pc)² + (mc²)²` under Lorentz boosts), **Collisions** (2D elastic and perfectly inelastic
+collisions conserving `Σp^μ` while trading rest mass and kinetic energy) and **Thresholds**
+(fixed-target vs collider reaction thresholds from `√s ≥ Σm_f c²`).
 
 ## Units and conventions
 
