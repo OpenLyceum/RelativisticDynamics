@@ -15,7 +15,7 @@
 
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
-import { Circle, Line, Node, Rectangle, RichText, Text, type TPaint } from "scenerystack/scenery";
+import { Circle, Line, Node, Rectangle, Text, type TPaint, VBox } from "scenerystack/scenery";
 import { ArrowNode } from "scenerystack/scenery-phet";
 import type { FourMomentum } from "../../common/model/kinematics.js";
 import type { Particle } from "../../common/model/particles.js";
@@ -49,7 +49,8 @@ export class ReactionFrameNode extends Node {
     frameVelocityProperty: TReadOnlyProperty<Vector2>,
     productsProperty: TReadOnlyProperty<FourMomentum[]>,
   ) {
-    super();
+    // Lives as long as its screen and links to the screen's model without unlinking: never dispose it.
+    super({ isDisposable: false });
     const strings = StringManager.getInstance().getThresholdsStrings();
     const centerX = REACTION_FRAME_WIDTH / 2;
 
@@ -117,12 +118,19 @@ export class ReactionFrameNode extends Node {
       products.push(makeSprite(RelativisticDynamicsColors.compositeColorProperty));
     }
 
-    const message = new RichText("", {
+    // The verdict, with the reason underneath in a smaller font when the reaction is impossible.
+    const messageWidth = REACTION_FRAME_WIDTH - THRESHOLDS_VIEW.FRAME_MESSAGE_WIDTH_INSET;
+    const messageHeadline = new Text("", {
       font: FONTS.READOUT_VALUE,
       fill: RelativisticDynamicsColors.forbiddenColorProperty,
-      align: "center",
-      maxWidth: REACTION_FRAME_WIDTH - THRESHOLDS_VIEW.FRAME_MESSAGE_WIDTH_INSET,
+      maxWidth: messageWidth,
     });
+    const messageReason = new Text("", {
+      font: FONTS.TICK_LABEL,
+      fill: RelativisticDynamicsColors.forbiddenColorProperty,
+      maxWidth: messageWidth,
+    });
+    const message = new VBox({ align: "center", children: [messageHeadline, messageReason] });
 
     const spriteNodes = (s: Sprite): Node[] => [s.arrow, s.disk, s.label];
     this.children = [
@@ -208,10 +216,10 @@ export class ReactionFrameNode extends Node {
         });
 
         message.visible = !allowed;
-        message.string =
-          verdict === Verdict.FORBIDDEN
-            ? `${forbiddenText}<br><span style="font-size:11px">${forbiddenReason}</span>`
-            : belowText;
+        const forbidden = verdict === Verdict.FORBIDDEN;
+        messageHeadline.string = forbidden ? forbiddenText : belowText;
+        messageReason.string = forbiddenReason;
+        messageReason.visible = forbidden;
         message.centerX = centerX;
         message.centerY = AFTER_Y;
       },

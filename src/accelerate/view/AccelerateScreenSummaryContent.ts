@@ -17,7 +17,8 @@ export class AccelerateScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: AccelerateModel) {
     const sm = StringManager.getInstance();
     const a11y = sm.getAccelerateA11yStrings();
-    const particles = sm.getCommonStrings().particles;
+    const common = sm.getCommonStrings();
+    const particles = common.particles;
 
     const currentDetailsProperty = new DerivedProperty(
       [
@@ -28,19 +29,28 @@ export class AccelerateScreenSummaryContent extends ScreenSummaryContent {
         a11y.currentDetailsAtStartStringProperty,
         particles.electronStringProperty,
         particles.protonStringProperty,
+        common.timeValuePatternStringProperty,
+        common.distanceValuePatternStringProperty,
+        common.speedValuePatternStringProperty,
       ],
-      (particle, time, snapshot, pattern, atStart, electron, proton) => {
+      (particle, time, snapshot, pattern, atStart, electron, proton, timePattern, distancePattern, speedPattern) => {
         const name = particle === "electron" ? electron : proton;
         if (time === 0) {
           return StringUtils.fillIn(atStart, { particle: name });
         }
         return StringUtils.fillIn(pattern, {
-          time: `${formatSignificant(time, ACCELERATE_VIEW.SUMMARY_TIME_DIGITS)} ns`,
+          time: StringUtils.fillIn(timePattern, {
+            value: formatSignificant(time, ACCELERATE_VIEW.SUMMARY_TIME_DIGITS),
+          }),
           particle: name,
-          distance: `${formatSignificant(snapshot.position, ACCELERATE_VIEW.SUMMARY_POSITION_DIGITS)} m`,
+          distance: StringUtils.fillIn(distancePattern, {
+            value: formatSignificant(snapshot.position, ACCELERATE_VIEW.SUMMARY_POSITION_DIGITS),
+          }),
           kinetic: formatEnergy(snapshot.kineticEnergy, ACCELERATE_VIEW.SUMMARY_KINETIC_DIGITS),
-          speed: `${formatBeta(snapshot.beta)} c`,
-          newtonSpeed: `${formatSignificant(snapshot.newtonianBeta, ACCELERATE_VIEW.SUMMARY_NEWTON_BETA_DIGITS)} c`,
+          speed: StringUtils.fillIn(speedPattern, { value: formatBeta(snapshot.beta) }),
+          newtonSpeed: StringUtils.fillIn(speedPattern, {
+            value: formatSignificant(snapshot.newtonianBeta, ACCELERATE_VIEW.SUMMARY_NEWTON_BETA_DIGITS),
+          }),
         });
       },
     );

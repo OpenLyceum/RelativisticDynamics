@@ -31,7 +31,8 @@ const ARROW_OPTIONS = {
 
 export class MomentumDiagramNode extends Node {
   public constructor(model: CollisionsModel, size: number) {
-    super();
+    // Lives as long as its screen and links to the screen's model without unlinking: never dispose it.
+    super({ isDisposable: false });
     const strings = StringManager.getInstance().getCollisionsStrings();
 
     const frame = new Rectangle(0, 0, size, size, {

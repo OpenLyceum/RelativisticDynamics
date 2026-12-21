@@ -26,7 +26,12 @@
       "custom": "Personalizada"
     },
     "speedValuePattern": "{{value}} c",
-    "massValuePattern": "{{value}} MeV/c²"
+    "massValuePattern": "{{value}} MeV/c²",
+    "timeValuePattern": "{{value}} ns",
+    "distanceValuePattern": "{{value}} m",
+    "labelValuePattern": "{{label}} = {{value}}",
+    "beforeAfterPattern": "{{before}} → {{after}}",
+    "sentencesPattern": "{{first}} {{second}}"
   },
   "accelerate": {
     "particleHeading": "Partícula",
@@ -43,7 +48,7 @@
       "relativity": "Relatividad"
     },
     "trackAxis": "Distancia a lo largo de la pista (m)",
-    "fasterThanLight": "¡más rápido que la luz!",
+    "fasterThanLightPattern": "{{speed}}, ¡más rápido que la luz!",
     "readoutsHeading": "Partícula relativista",
     "time": "Tiempo t",
     "distance": "Distancia x",
@@ -104,6 +109,7 @@
     },
     "cmAngle": "Ángulo en el sistema CM",
     "degreesPattern": "{{value}}°",
+    "velocityValuePattern": "{{speed}}, {{angle}}°",
     "frameHeading": "Visto desde",
     "frames": {
       "lab": "Sistema del laboratorio",
@@ -130,6 +136,7 @@
     "openingAngle": "Ángulo de apertura",
     "newtonOpeningAngle": "Predicción de Newton",
     "compositeMass": "Masa tras unirse",
+    "compositeMassPattern": "{{mass}} ({{sum}})",
     "viewingLabel": "Visto desde: {{frame}}",
     "frameNames": {
       "lab": "laboratorio",
@@ -141,6 +148,7 @@
   },
   "thresholds": {
     "reactionHeading": "Reacción",
+    "titlePattern": "{{name}}:   {{equation}}",
     "reactionNames": {
       "antiproton": "Producción de antiprotones (Bevatrón, 1955)",
       "pionProduction": "Producción de piones",
@@ -248,6 +256,11 @@
       },
       "currentDetailsPattern": "Visto desde: {{frame}}. Antes: Σγmu = ({{px}}, {{py}}), energía total {{energy}}. Después: Σγmu = ({{pxAfter}}, {{pyAfter}}), energía total {{energyAfter}}. Masa invariante {{sqrtS}}.",
       "newtonDetailsPattern": "Σmu de Newton pasa de ({{nx}}, {{ny}}) a ({{nxAfter}}, {{nyAfter}}).",
+      "frameNames": {
+        "lab": "sistema del laboratorio",
+        "centerOfMomentum": "sistema del centro de momento",
+        "moving": "sistema que se mueve a {{beta}} c"
+      },
       "controls": {
         "presetHelp": "Ajusta las masas, las velocidades, el tipo de choque y el sistema a un ejemplo preparado.",
         "mass": "Masa del {{body}}",
@@ -281,6 +294,10 @@
         "interactionHint": "Vaya al umbral y compare el umbral con blanco fijo con el de un colisionador."
       },
       "currentDetailsPattern": "{{reaction}}. Acelerador: {{configuration}}. Energía cinética del haz {{beam}}, umbral {{threshold}}. Energía disponible √s = {{sqrtS}}; los productos necesitan {{finalMass}}. {{verdict}}",
+      "configurationNames": {
+        "fixedTarget": "blanco fijo",
+        "collider": "colisionador frontal"
+      },
       "verdicts": {
         "allowed": "La reacción puede ocurrir.",
         "belowThreshold": "Energía insuficiente: la reacción no puede ocurrir.",

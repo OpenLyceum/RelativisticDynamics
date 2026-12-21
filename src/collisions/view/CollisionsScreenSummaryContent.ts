@@ -7,7 +7,7 @@
  * before/after comparison the bars make.
  */
 
-import { DerivedProperty } from "scenerystack/axon";
+import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { formatSignificant } from "../../common/view/chartUtils.js";
@@ -19,10 +19,13 @@ const f = (value: number): string =>
   formatSignificant(Math.abs(value) < 1e-9 ? 0 : value, COLLISIONS_VIEW.SUMMARY_DIGITS);
 
 export class CollisionsScreenSummaryContent extends ScreenSummaryContent {
-  public constructor(model: CollisionsModel) {
+  /**
+   * @param newtonShownProperty - whether Newton's Σmu is on screen (the screen checkbox AND the sim preference)
+   */
+  public constructor(model: CollisionsModel, newtonShownProperty: TReadOnlyProperty<boolean>) {
     const sm = StringManager.getInstance();
     const a11y = sm.getCollisionsA11yStrings();
-    const frames = sm.getCollisionsStrings().frames;
+    const frames = a11y.frameNames;
 
     const currentDetailsProperty = new DerivedProperty(
       [
@@ -30,15 +33,22 @@ export class CollisionsScreenSummaryContent extends ScreenSummaryContent {
         model.totalsBeforeProperty,
         model.totalsAfterProperty,
         model.invariantMassProperty,
-        model.showNewtonProperty,
+        newtonShownProperty,
+        model.frameBetaProperty,
         a11y.currentDetailsPatternStringProperty,
         a11y.newtonDetailsPatternStringProperty,
         frames.labStringProperty,
         frames.centerOfMomentumStringProperty,
         frames.movingStringProperty,
+        sm.getCommonStrings().sentencesPatternStringProperty,
       ],
-      (frame, before, after, sqrtS, showNewton, pattern, newtonPattern, lab, cm, moving) => {
-        const frameName = (frame === "lab" ? lab : frame === "centerOfMomentum" ? cm : moving).toLowerCase();
+      (frame, before, after, sqrtS, showNewton, frameBeta, pattern, newtonPattern, lab, cm, moving, sentences) => {
+        const frameName =
+          frame === "lab"
+            ? lab
+            : frame === "centerOfMomentum"
+              ? cm
+              : StringUtils.fillIn(moving, { beta: formatSignificant(frameBeta, COLLISIONS_VIEW.FRAME_NAME_DIGITS) });
         const text = StringUtils.fillIn(pattern, {
           frame: frameName,
           px: f(before.momentum.x),
@@ -52,12 +62,15 @@ export class CollisionsScreenSummaryContent extends ScreenSummaryContent {
         if (!showNewton) {
           return text;
         }
-        return `${text} ${StringUtils.fillIn(newtonPattern, {
-          nx: f(before.newtonianMomentum.x),
-          ny: f(before.newtonianMomentum.y),
-          nxAfter: f(after.newtonianMomentum.x),
-          nyAfter: f(after.newtonianMomentum.y),
-        })}`;
+        return StringUtils.fillIn(sentences, {
+          first: text,
+          second: StringUtils.fillIn(newtonPattern, {
+            nx: f(before.newtonianMomentum.x),
+            ny: f(before.newtonianMomentum.y),
+            nxAfter: f(after.newtonianMomentum.x),
+            nyAfter: f(after.newtonianMomentum.y),
+          }),
+        });
       },
     );
 

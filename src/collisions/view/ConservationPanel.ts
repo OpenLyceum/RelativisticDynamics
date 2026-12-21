@@ -14,6 +14,7 @@
  */
 
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Line, Node, Rectangle, RichText, Text, type TPaint, VBox } from "scenerystack/scenery";
 import { RelativisticDynamicsPanel } from "../../common/RelativisticDynamicsPanel.js";
 import { formatSignificant } from "../../common/view/chartUtils.js";
@@ -83,7 +84,7 @@ class ConservationRow extends Node {
     }
   }
 
-  public update(before: Totals, after: Totals, scale: number): void {
+  public update(before: Totals, after: Totals, scale: number, beforeAfterPattern: string): void {
     const zeroX = LABEL_WIDTH + 6 + BAR_REGION / 2;
     const half = BAR_REGION / 2;
     const b = this.spec.value(before);
@@ -94,7 +95,10 @@ class ConservationRow extends Node {
     };
     bar(this.beforeBar, b);
     bar(this.afterBar, a);
-    this.valueText.string = `${formatSignificant(clean(b), COLLISIONS_VIEW.CONSERVATION_DIGITS)} → ${formatSignificant(clean(a), COLLISIONS_VIEW.CONSERVATION_DIGITS)}`;
+    this.valueText.string = StringUtils.fillIn(beforeAfterPattern, {
+      before: formatSignificant(clean(b), COLLISIONS_VIEW.CONSERVATION_DIGITS),
+      after: formatSignificant(clean(a), COLLISIONS_VIEW.CONSERVATION_DIGITS),
+    });
     const conserved = Math.abs(a - b) <= TOLERANCE * Math.max(1, scale);
     this.verdictText.string = conserved ? "✓" : "✗";
     this.verdictText.fill = conserved
@@ -109,7 +113,15 @@ const clean = (value: number): number => (Math.abs(value) < 1e-9 ? 0 : value);
 export class ConservationPanel extends RelativisticDynamicsPanel {
   public readonly newtonCheckbox: Node;
 
-  public constructor(model: CollisionsModel) {
+  /**
+   * @param newtonShownProperty - whether Newton's Σmu rows are drawn: the screen's checkbox AND the sim preference
+   * @param newtonPreferenceProperty - the sim's "Show Newton's predictions" preference; hides the checkbox when off
+   */
+  public constructor(
+    model: CollisionsModel,
+    newtonShownProperty: TReadOnlyProperty<boolean>,
+    newtonPreferenceProperty: TReadOnlyProperty<boolean>,
+  ) {
     const sm = StringManager.getInstance();
     const strings = sm.getCollisionsStrings();
     const a11y = sm.getCollisionsA11yStrings().controls;
@@ -145,13 +157,13 @@ export class ConservationPanel extends RelativisticDynamicsPanel {
         label: rows.newtonXStringProperty,
         value: (t) => t.newtonianMomentum.x,
         fill: RelativisticDynamicsColors.newtonianColorProperty,
-        visibleProperty: model.showNewtonProperty,
+        visibleProperty: newtonShownProperty,
       },
       {
         label: rows.newtonYStringProperty,
         value: (t) => t.newtonianMomentum.y,
         fill: RelativisticDynamicsColors.newtonianColorProperty,
-        visibleProperty: model.showNewtonProperty,
+        visibleProperty: newtonShownProperty,
       },
     ];
     const rowNodes = specs.map((spec) => new ConservationRow(spec));
@@ -186,6 +198,7 @@ export class ConservationPanel extends RelativisticDynamicsPanel {
       strings.showNewtonStringProperty,
       a11y.showNewtonStringProperty,
     );
+    newtonCheckbox.visibleProperty = newtonPreferenceProperty;
 
     super(
       new VBox({
@@ -207,15 +220,21 @@ export class ConservationPanel extends RelativisticDynamicsPanel {
     );
     this.newtonCheckbox = newtonCheckbox;
 
-    Multilink.multilink([model.totalsBeforeProperty, model.totalsAfterProperty], (before, after) => {
-      // One scale for every row, so a momentum bar and an energy bar can be compared.
-      let scale = 0;
-      for (const spec of specs) {
-        scale = Math.max(scale, Math.abs(spec.value(before)), Math.abs(spec.value(after)));
-      }
-      for (const row of rowNodes) {
-        row.update(before, after, scale);
-      }
-    });
+    // Lives as long as its screen and links to the screen's model without unlinking: never dispose it.
+    this.isDisposable = false;
+
+    Multilink.multilink(
+      [model.totalsBeforeProperty, model.totalsAfterProperty, sm.getCommonStrings().beforeAfterPatternStringProperty],
+      (before, after, beforeAfterPattern) => {
+        // One scale for every row, so a momentum bar and an energy bar can be compared.
+        let scale = 0;
+        for (const spec of specs) {
+          scale = Math.max(scale, Math.abs(spec.value(before)), Math.abs(spec.value(after)));
+        }
+        for (const row of rowNodes) {
+          row.update(before, after, scale, beforeAfterPattern);
+        }
+      },
+    );
   }
 }

@@ -26,7 +26,12 @@
       "custom": "Personnalisée"
     },
     "speedValuePattern": "{{value}} c",
-    "massValuePattern": "{{value}} MeV/c²"
+    "massValuePattern": "{{value}} MeV/c²",
+    "timeValuePattern": "{{value}} ns",
+    "distanceValuePattern": "{{value}} m",
+    "labelValuePattern": "{{label}} = {{value}}",
+    "beforeAfterPattern": "{{before}} → {{after}}",
+    "sentencesPattern": "{{first}} {{second}}"
   },
   "accelerate": {
     "particleHeading": "Particule",
@@ -43,7 +48,7 @@
       "relativity": "Relativité"
     },
     "trackAxis": "Distance le long de la piste (m)",
-    "fasterThanLight": "plus vite que la lumière !",
+    "fasterThanLightPattern": "{{speed}}, plus vite que la lumière !",
     "readoutsHeading": "Particule relativiste",
     "time": "Temps t",
     "distance": "Distance x",
@@ -104,6 +109,7 @@
     },
     "cmAngle": "Angle dans le réf. du CM",
     "degreesPattern": "{{value}}°",
+    "velocityValuePattern": "{{speed}}, {{angle}}°",
     "frameHeading": "Vu depuis",
     "frames": {
       "lab": "Référentiel du labo",
@@ -130,6 +136,7 @@
     "openingAngle": "Angle d'ouverture",
     "newtonOpeningAngle": "Prédiction de Newton",
     "compositeMass": "Masse après accrochage",
+    "compositeMassPattern": "{{mass}} ({{sum}})",
     "viewingLabel": "Vu depuis : {{frame}}",
     "frameNames": {
       "lab": "labo",
@@ -141,6 +148,7 @@
   },
   "thresholds": {
     "reactionHeading": "Réaction",
+    "titlePattern": "{{name}} :   {{equation}}",
     "reactionNames": {
       "antiproton": "Production d'antiprotons (Bevatron, 1955)",
       "pionProduction": "Production de pions",
@@ -248,6 +256,11 @@
       },
       "currentDetailsPattern": "Vu depuis : {{frame}}. Avant : Σγmu = ({{px}}, {{py}}), énergie totale {{energy}}. Après : Σγmu = ({{pxAfter}}, {{pyAfter}}), énergie totale {{energyAfter}}. Masse invariante {{sqrtS}}.",
       "newtonDetailsPattern": "Σmu de Newton passe de ({{nx}}, {{ny}}) à ({{nxAfter}}, {{nyAfter}}).",
+      "frameNames": {
+        "lab": "référentiel du labo",
+        "centerOfMomentum": "référentiel du centre de masse",
+        "moving": "référentiel mobile à {{beta}} c"
+      },
       "controls": {
         "presetHelp": "Règle les masses, les vitesses, le type de collision et le référentiel sur un exemple prêt à l'emploi.",
         "mass": "Masse du {{body}}",
@@ -281,6 +294,10 @@
         "interactionHint": "Allez au seuil, puis comparez le seuil sur cible fixe à celui d'un collisionneur."
       },
       "currentDetailsPattern": "{{reaction}}. Accélérateur : {{configuration}}. Énergie cinétique du faisceau {{beam}}, seuil {{threshold}}. Énergie disponible √s = {{sqrtS}} ; les produits demandent {{finalMass}}. {{verdict}}",
+      "configurationNames": {
+        "fixedTarget": "cible fixe",
+        "collider": "collisionneur frontal"
+      },
       "verdicts": {
         "allowed": "La réaction peut avoir lieu.",
         "belowThreshold": "Énergie insuffisante : la réaction ne peut pas avoir lieu.",

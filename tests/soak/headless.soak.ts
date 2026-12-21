@@ -39,7 +39,7 @@ function buildSim() {
       tandem: Tandem.ROOT.createTandem("energyMomentumScreen"),
       backgroundColorProperty: RelativisticDynamicsColors.backgroundColorProperty,
     }),
-    new CollisionsScreen({
+    new CollisionsScreen(simPreferences, {
       name: stringManager.getScreenNames().collisionsStringProperty,
       tandem: Tandem.ROOT.createTandem("collisionsScreen"),
       backgroundColorProperty: RelativisticDynamicsColors.backgroundColorProperty,

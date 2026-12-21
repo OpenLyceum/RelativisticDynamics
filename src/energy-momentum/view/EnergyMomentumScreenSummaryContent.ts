@@ -20,7 +20,8 @@ export class EnergyMomentumScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: EnergyMomentumModel) {
     const sm = StringManager.getInstance();
     const a11y = sm.getEnergyMomentumA11yStrings();
-    const particles = sm.getCommonStrings().particles;
+    const common = sm.getCommonStrings();
+    const particles = common.particles;
     const names: Record<ParticleChoice, typeof particles.electronStringProperty> = {
       electron: particles.electronStringProperty,
       muon: particles.muonStringProperty,
@@ -45,25 +46,43 @@ export class EnergyMomentumScreenSummaryContent extends ScreenSummaryContent {
         particles.protonStringProperty,
         particles.photonStringProperty,
         particles.customStringProperty,
+        common.speedValuePatternStringProperty,
+        common.sentencesPatternStringProperty,
       ],
-      (particle, lab, frame, frameMomentum, frameBeta, pattern, framePattern) => {
+      (
+        particle,
+        lab,
+        frame,
+        frameMomentum,
+        frameBeta,
+        pattern,
+        framePattern,
+        _electron,
+        _muon,
+        _pion,
+        _proton,
+        _photon,
+        _custom,
+        speedPattern,
+        sentencesPattern,
+      ) => {
         const labText = StringUtils.fillIn(pattern, {
           particle: names[particle].value,
           momentum: formatEnergy(lab.momentum, ENERGY_MOMENTUM_VIEW.SUMMARY_MOMENTUM_DIGITS, "/c"),
           kinetic: formatEnergy(lab.kineticEnergy, ENERGY_MOMENTUM_VIEW.SUMMARY_KINETIC_DIGITS),
           energy: formatEnergy(lab.energy, ENERGY_MOMENTUM_VIEW.SUMMARY_ENERGY_DIGITS),
-          speed: `${formatBeta(lab.beta)} c`,
+          speed: StringUtils.fillIn(speedPattern, { value: formatBeta(lab.beta) }),
           mass: formatEnergy(lab.mass, ENERGY_MOMENTUM_VIEW.SUMMARY_MASS_DIGITS, "/c²"),
         });
         if (frameBeta === 0) {
           return labText;
         }
         const frameText = StringUtils.fillIn(framePattern, {
-          frameSpeed: `${formatBeta(Math.abs(frameBeta))} c`,
+          frameSpeed: StringUtils.fillIn(speedPattern, { value: formatBeta(Math.abs(frameBeta)) }),
           energy: formatEnergy(frame.energy, ENERGY_MOMENTUM_VIEW.SUMMARY_ENERGY_DIGITS),
           momentum: formatEnergy(frameMomentum.px, ENERGY_MOMENTUM_VIEW.SUMMARY_PX_DIGITS, "/c"),
         });
-        return `${labText} ${frameText}`;
+        return StringUtils.fillIn(sentencesPattern, { first: labText, second: frameText });
       },
     );
 

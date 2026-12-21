@@ -9,6 +9,7 @@
  */
 
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Circle, Line, Node, Rectangle, Text, type TPaint } from "scenerystack/scenery";
 import { formatBeta, formatSignificant } from "../../common/view/chartUtils.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -28,8 +29,10 @@ export class AccelerateTrackNode extends Node {
    * @param showNewtonProperty - whether the Newtonian lane is drawn (a simulation preference)
    */
   public constructor(model: AccelerateModel, showNewtonProperty: TReadOnlyProperty<boolean>, width: number) {
-    super();
+    // Lives as long as its screen and links to the screen's model without unlinking: never dispose it.
+    super({ isDisposable: false });
     const strings = StringManager.getInstance().getAccelerateStrings();
+    const common = StringManager.getInstance().getCommonStrings();
     const trackLeft = LABEL_COLUMN;
     const trackWidth = width - LABEL_COLUMN - READOUT_COLUMN;
     const toView = (metres: number): number =>
@@ -145,20 +148,33 @@ export class AccelerateTrackNode extends Node {
     this.addChild(newton.marker);
     this.addChild(relativity.marker);
 
+    // "u" and "c" are physics notation; the joining text and unit placement come from patterns.
     Multilink.multilink(
-      [model.snapshotProperty, strings.fasterThanLightStringProperty],
-      (snapshot, fasterThanLight) => {
+      [
+        model.snapshotProperty,
+        strings.fasterThanLightPatternStringProperty,
+        common.labelValuePatternStringProperty,
+        common.speedValuePatternStringProperty,
+        strings.speedOfLightStringProperty,
+      ],
+      (snapshot, fasterThanLightPattern, labelValuePattern, speedPattern, speedOfLight) => {
         light.marker.centerX = toView(snapshot.lightPosition);
         newton.marker.centerX = toView(snapshot.newtonianPosition);
         relativity.marker.centerX = toView(snapshot.position);
 
-        light.readout.string = "u = c";
-        relativity.readout.string = `u = ${formatBeta(snapshot.beta)} c`;
+        const speedReadout = (value: string): string => StringUtils.fillIn(labelValuePattern, { label: "u", value });
+        const speedOf = (beta: string): string => StringUtils.fillIn(speedPattern, { value: beta });
+        light.readout.string = speedReadout(speedOfLight);
+        relativity.readout.string = speedReadout(speedOf(formatBeta(snapshot.beta)));
         const newtonBeta = snapshot.newtonianBeta;
         newton.readout.string =
           newtonBeta > 1
-            ? `u = ${formatSignificant(newtonBeta, ACCELERATE_VIEW.TRACK_READOUT_DIGITS)} c, ${fasterThanLight}`
-            : `u = ${formatBeta(newtonBeta)} c`;
+            ? speedReadout(
+                StringUtils.fillIn(fasterThanLightPattern, {
+                  speed: speedOf(formatSignificant(newtonBeta, ACCELERATE_VIEW.TRACK_READOUT_DIGITS)),
+                }),
+              )
+            : speedReadout(speedOf(formatBeta(newtonBeta)));
       },
     );
   }

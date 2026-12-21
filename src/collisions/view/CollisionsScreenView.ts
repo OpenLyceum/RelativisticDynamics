@@ -33,6 +33,7 @@ import {
   createSectionHeader,
 } from "../../common/view/controlHelpers.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { RelativisticDynamicsPreferencesModel } from "../../preferences/RelativisticDynamicsPreferencesModel.js";
 import RelativisticDynamicsColors from "../../RelativisticDynamicsColors.js";
 import { COLLISIONS, COLLISIONS_VIEW, CONTROL_WIDTH, SCREEN_VIEW_MARGIN } from "../../RelativisticDynamicsConstants.js";
 
@@ -55,9 +56,15 @@ const READOUT_WIDTH: number = COLLISIONS_VIEW.READOUT_WIDTH;
 const MASS_CONTROL_WIDTH: number = COLLISIONS_VIEW.MASS_CONTROL_WIDTH;
 
 export class CollisionsScreenView extends ScreenView {
-  public constructor(model: CollisionsModel, providedOptions?: CollisionsScreenViewOptions) {
+  public constructor(
+    model: CollisionsModel,
+    preferences: RelativisticDynamicsPreferencesModel,
+    providedOptions?: CollisionsScreenViewOptions,
+  ) {
+    // Newton's Σmu shows only when the screen's checkbox is on AND the sim preference allows Newton at all.
+    const newtonShownProperty = DerivedProperty.and([model.showNewtonProperty, preferences.showNewtonProperty]);
     const options = optionize<CollisionsScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
-      { screenSummaryContent: new CollisionsScreenSummaryContent(model) },
+      { screenSummaryContent: new CollisionsScreenSummaryContent(model, newtonShownProperty) },
       providedOptions,
     );
     super(options);
@@ -81,20 +88,42 @@ export class CollisionsScreenView extends ScreenView {
     const sqrtSTextProperty = new DerivedProperty([model.invariantMassProperty], (m) =>
       formatSignificant(m, COLLISIONS_VIEW.SQRT_S_DIGITS),
     );
-    const openingTextProperty = new DerivedProperty([model.viewStateProperty], (state) => {
-      const angle = openingAngle(state.outgoing);
-      return angle === null
-        ? "—"
-        : `${formatSignificant((angle * 180) / Math.PI, COLLISIONS_VIEW.OPENING_ANGLE_DIGITS)}°`;
-    });
-    const compositeTextProperty = new DerivedProperty(
-      [model.labStateProperty, model.mass1Property, model.mass2Property],
-      (s, m1, m2) =>
-        `${formatSignificant(s.outgoing[0]?.mass ?? 0, COLLISIONS_VIEW.COMPOSITE_MASS_DIGITS)} (${formatSignificant(m1 + m2, COLLISIONS_VIEW.REST_MASS_SUM_DIGITS)})`,
+    const openingTextProperty = new DerivedProperty(
+      [model.viewStateProperty, strings.degreesPatternStringProperty],
+      (state, degreesPattern) => {
+        const angle = openingAngle(state.outgoing);
+        return angle === null
+          ? "—"
+          : StringUtils.fillIn(degreesPattern, {
+              value: formatSignificant((angle * 180) / Math.PI, COLLISIONS_VIEW.OPENING_ANGLE_DIGITS),
+            });
+      },
     );
+    const compositeTextProperty = new DerivedProperty(
+      [model.labStateProperty, model.mass1Property, model.mass2Property, strings.compositeMassPatternStringProperty],
+      (s, m1, m2, pattern) =>
+        StringUtils.fillIn(pattern, {
+          mass: formatSignificant(s.outgoing[0]?.mass ?? 0, COLLISIONS_VIEW.COMPOSITE_MASS_DIGITS),
+          sum: formatSignificant(m1 + m2, COLLISIONS_VIEW.REST_MASS_SUM_DIGITS),
+        }),
+    );
+    // Newton's 90° holds for equal masses with the target at rest in the lab. Masses come from a
+    // stepped slider, so compare them with a tolerance; a pointer release near the pad's centre snaps to rest.
     const newtonReferenceVisibleProperty = new DerivedProperty(
-      [model.modeProperty, model.mass1Property, model.mass2Property, model.velocity2Property, model.frameProperty],
-      (mode, m1, m2, u2, frame) => mode === "elastic" && m1 === m2 && u2.magnitude === 0 && frame === "lab",
+      [
+        model.modeProperty,
+        model.mass1Property,
+        model.mass2Property,
+        model.velocity2Property,
+        model.frameProperty,
+        preferences.showNewtonProperty,
+      ],
+      (mode, m1, m2, u2, frame, showNewton) =>
+        showNewton &&
+        mode === "elastic" &&
+        Math.abs(m1 - m2) < COLLISIONS_VIEW.EQUAL_MASS_TOLERANCE &&
+        u2.magnitude === 0 &&
+        frame === "lab",
     );
     const openingRow = createReadoutRow(
       strings.openingAngleStringProperty,
@@ -134,12 +163,12 @@ export class CollisionsScreenView extends ScreenView {
         compositeRow,
       ],
     });
-    readouts.left = momentumDiagram.right + 22;
-    readouts.top = momentumDiagram.top - 18;
+    readouts.left = momentumDiagram.right + COLLISIONS_VIEW.READOUTS_LEFT_GAP;
+    readouts.top = momentumDiagram.top - COLLISIONS_VIEW.READOUTS_TOP_RAISE;
 
     // ── Middle column: conservation, bodies ──────────────────────────────────
-    const conservation = new ConservationPanel(model);
-    conservation.left = playArea.right + 16;
+    const conservation = new ConservationPanel(model, newtonShownProperty, preferences.showNewtonProperty);
+    conservation.left = playArea.right + COLLISIONS_VIEW.CONSERVATION_LEFT_GAP;
     conservation.top = bounds.minY + SCREEN_VIEW_MARGIN;
 
     const massControl = (
@@ -200,27 +229,36 @@ export class CollisionsScreenView extends ScreenView {
       }),
     );
     bodiesPanel.left = conservation.left;
-    bodiesPanel.top = conservation.bottom + 10;
+    bodiesPanel.top = conservation.bottom + COLLISIONS_VIEW.BODIES_PANEL_TOP_GAP;
 
     // ── Right column: presets, collision, frame ──────────────────────────────
+    // The mode radio buttons announce their change. Presets and Reset All change the mode too but have
+    // their own responses, so they run with the mode announcement silenced.
+    let announceModeChange = true;
+    const withoutModeAnnouncement = (action: () => void): void => {
+      announceModeChange = false;
+      action();
+      announceModeChange = true;
+    };
+
     const presetButtons = [
       createPushButton(strings.presets.derivationStringProperty, {
         accessibleName: strings.presets.derivationStringProperty,
         accessibleHelpText: a11y.presetHelpStringProperty,
         accessibleContextResponse: a11yResponses.presetLoadedStringProperty,
-        listener: () => model.applyDerivationPreset(),
+        listener: () => withoutModeAnnouncement(() => model.applyDerivationPreset()),
       }),
       createPushButton(strings.presets.targetAtRestStringProperty, {
         accessibleName: strings.presets.targetAtRestStringProperty,
         accessibleHelpText: a11y.presetHelpStringProperty,
         accessibleContextResponse: a11yResponses.presetLoadedStringProperty,
-        listener: () => model.applyTargetAtRestPreset(),
+        listener: () => withoutModeAnnouncement(() => model.applyTargetAtRestPreset()),
       }),
       createPushButton(strings.presets.headOnStringProperty, {
         accessibleName: strings.presets.headOnStringProperty,
         accessibleHelpText: a11y.presetHelpStringProperty,
         accessibleContextResponse: a11yResponses.presetLoadedStringProperty,
-        listener: () => model.applyHeadOnPreset(),
+        listener: () => withoutModeAnnouncement(() => model.applyHeadOnPreset()),
       }),
     ];
     const presetPanel = new RelativisticDynamicsPanel(
@@ -329,7 +367,7 @@ export class CollisionsScreenView extends ScreenView {
         ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
         stepForwardButtonOptions: {
           ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS.stepForwardButtonOptions,
-          listener: () => model.stepTime(1 / 15),
+          listener: () => model.stepTime(COLLISIONS_VIEW.STEP_FORWARD_DT),
         },
       },
     });
@@ -352,7 +390,7 @@ export class CollisionsScreenView extends ScreenView {
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,
       listener: () => {
         this.interruptSubtreeInput();
-        model.reset();
+        withoutModeAnnouncement(() => model.reset());
       },
       right: bounds.maxX - SCREEN_VIEW_MARGIN,
       bottom: bounds.maxY - SCREEN_VIEW_MARGIN,
@@ -388,6 +426,9 @@ export class CollisionsScreenView extends ScreenView {
 
     const modeUtterance = new Utterance();
     model.modeProperty.lazyLink((mode) => {
+      if (!announceModeChange) {
+        return;
+      }
       modeUtterance.alert =
         mode === "elastic" ? a11yResponses.modeElasticStringProperty : a11yResponses.modeInelasticStringProperty;
       this.addAccessibleContextResponse(modeUtterance);

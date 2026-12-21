@@ -11,6 +11,7 @@
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, Range, Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Node, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
@@ -66,8 +67,12 @@ export class ThresholdsScreenView extends ScreenView {
 
     // ── Title: name and equation of the current reaction ────────────────────────
     const titleProperty = DerivedProperty.deriveAny(
-      [model.reactionProperty, ...Object.values(nameOf)],
-      () => `${nameOf[model.reactionProperty.value.id].value}:   ${reactionEquation(model.reactionProperty.value)}`,
+      [model.reactionProperty, strings.titlePatternStringProperty, ...Object.values(nameOf)],
+      () =>
+        StringUtils.fillIn(strings.titlePatternStringProperty.value, {
+          name: nameOf[model.reactionProperty.value.id].value,
+          equation: reactionEquation(model.reactionProperty.value),
+        }),
     );
     const title = new Text(titleProperty, {
       font: FONTS.BIG_LABEL,

@@ -15,6 +15,7 @@
 
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Shape } from "scenerystack/kite";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Line, Node, Path, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
 import { formatEnergy } from "../../common/view/chartUtils.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -34,8 +35,10 @@ export class EnergyTriangleNode extends Node {
    * @param showNewtonProperty - whether Newton's ½mu² bar is drawn (a simulation preference)
    */
   public constructor(model: EnergyMomentumModel, showNewtonProperty: TReadOnlyProperty<boolean>) {
-    super();
+    // Lives as long as its screen and links to the screen's model without unlinking: never dispose it.
+    super({ isDisposable: false });
     const strings = StringManager.getInstance().getEnergyMomentumStrings();
+    const common = StringManager.getInstance().getCommonStrings();
 
     // ── Triangle ────────────────────────────────────────────────────────────
     const momentumLeg = new Line(0, 0, 0, 0, {
@@ -139,52 +142,58 @@ export class EnergyTriangleNode extends Node {
       }),
     ];
 
-    Multilink.multilink([model.labStateProperty, showNewtonProperty], (state, showNewton) => {
-      const pc = state.momentum;
-      const mc2 = state.mass;
-      const longest = Math.max(pc, mc2);
-      const scale = longest > 0 ? BOX / longest : 0;
-      const px = pc * scale;
-      const my = -mc2 * scale;
+    // "pc", "mc²" and "E" are notation; the "label = value" joining comes from a pattern.
+    Multilink.multilink(
+      [model.labStateProperty, showNewtonProperty, common.labelValuePatternStringProperty],
+      (state, showNewton, labelValuePattern) => {
+        const pc = state.momentum;
+        const mc2 = state.mass;
+        const longest = Math.max(pc, mc2);
+        const scale = longest > 0 ? BOX / longest : 0;
+        const px = pc * scale;
+        const my = -mc2 * scale;
 
-      momentumLeg.setLine(0, 0, px, 0);
-      massLeg.setLine(0, 0, 0, my);
-      hypotenuse.setLine(0, my, px, 0);
-      const corner = Math.min(10, px / 3, -my / 3);
-      rightAngle.shape = corner > 2 ? new Shape().moveTo(corner, 0).lineTo(corner, -corner).lineTo(0, -corner) : null;
+        momentumLeg.setLine(0, 0, px, 0);
+        massLeg.setLine(0, 0, 0, my);
+        hypotenuse.setLine(0, my, px, 0);
+        const corner = Math.min(10, px / 3, -my / 3);
+        rightAngle.shape = corner > 2 ? new Shape().moveTo(corner, 0).lineTo(corner, -corner).lineTo(0, -corner) : null;
 
-      momentumLabel.string = `pc = ${formatEnergy(pc, ENERGY_MOMENTUM_VIEW.TRIANGLE_MOMENTUM_DIGITS)}`;
-      massLabel.string = `mc² = ${formatEnergy(mc2, ENERGY_MOMENTUM_VIEW.TRIANGLE_MASS_DIGITS)}`;
-      energyLabel.string = `E = ${formatEnergy(state.energy, ENERGY_MOMENTUM_VIEW.TRIANGLE_ENERGY_DIGITS)}`;
+        const labelled = (label: string, value: string): string =>
+          StringUtils.fillIn(labelValuePattern, { label, value });
+        momentumLabel.string = labelled("pc", formatEnergy(pc, ENERGY_MOMENTUM_VIEW.TRIANGLE_MOMENTUM_DIGITS));
+        massLabel.string = labelled("mc²", formatEnergy(mc2, ENERGY_MOMENTUM_VIEW.TRIANGLE_MASS_DIGITS));
+        energyLabel.string = labelled("E", formatEnergy(state.energy, ENERGY_MOMENTUM_VIEW.TRIANGLE_ENERGY_DIGITS));
 
-      // Bars share one scale: the full bar is E.
-      const unit = state.energy > 0 ? BAR_WIDTH / state.energy : 0;
-      restBar.setRectWidth(mc2 * unit);
-      kineticBar.setRect(mc2 * unit, 0, state.kineticEnergy * unit, BAR_HEIGHT);
-      restBarLabel.left = ENERGY_MOMENTUM_VIEW.TRIANGLE_LEFT_INSET;
-      restBarLabel.top = BAR_HEIGHT + 2;
-      kineticBarLabel.right = BAR_WIDTH - 2;
-      kineticBarLabel.top = BAR_HEIGHT + 2;
-      restBarLabel.visible = mc2 * unit > 30;
+        // Bars share one scale: the full bar is E.
+        const unit = state.energy > 0 ? BAR_WIDTH / state.energy : 0;
+        restBar.setRectWidth(mc2 * unit);
+        kineticBar.setRect(mc2 * unit, 0, state.kineticEnergy * unit, BAR_HEIGHT);
+        restBarLabel.left = ENERGY_MOMENTUM_VIEW.TRIANGLE_LEFT_INSET;
+        restBarLabel.top = BAR_HEIGHT + 2;
+        kineticBarLabel.right = BAR_WIDTH - 2;
+        kineticBarLabel.top = BAR_HEIGHT + 2;
+        restBarLabel.visible = mc2 * unit > 30;
 
-      const newtonEnergy = mc2 > 0 ? 0.5 * mc2 * state.beta * state.beta : 0;
-      newtonBar.setRectWidth(newtonEnergy * unit);
-      newtonLabel.left = newtonEnergy * unit + ENERGY_MOMENTUM_VIEW.NEWTON_LABEL_LEFT_GAP;
-      newtonLabel.centerY = BAR_HEIGHT / 2;
-      newtonRow.visible = mc2 > 0 && showNewton;
+        const newtonEnergy = mc2 > 0 ? 0.5 * mc2 * state.beta * state.beta : 0;
+        newtonBar.setRectWidth(newtonEnergy * unit);
+        newtonLabel.left = newtonEnergy * unit + ENERGY_MOMENTUM_VIEW.NEWTON_LABEL_LEFT_GAP;
+        newtonLabel.centerY = BAR_HEIGHT / 2;
+        newtonRow.visible = mc2 > 0 && showNewton;
 
-      const massless = mc2 === 0;
-      const atRest = !massless && state.beta < ENERGY_MOMENTUM.AT_REST_BETA;
-      const ultra = !massless && state.gamma >= ENERGY_MOMENTUM.ULTRARELATIVISTIC_GAMMA;
-      const light = (on: boolean, node: Text) => {
-        node.fill = on
-          ? RelativisticDynamicsColors.textColorProperty
-          : RelativisticDynamicsColors.secondaryTextColorProperty;
-        node.opacity = on ? 1 : 0.5;
-      };
-      light(atRest, atRestBadge);
-      light(ultra, ultraBadge);
-      light(massless, masslessBadge);
-    });
+        const massless = mc2 === 0;
+        const atRest = !massless && state.beta < ENERGY_MOMENTUM.AT_REST_BETA;
+        const ultra = !massless && state.gamma >= ENERGY_MOMENTUM.ULTRARELATIVISTIC_GAMMA;
+        const light = (on: boolean, node: Text) => {
+          node.fill = on
+            ? RelativisticDynamicsColors.textColorProperty
+            : RelativisticDynamicsColors.secondaryTextColorProperty;
+          node.opacity = on ? 1 : 0.5;
+        };
+        light(atRest, atRestBadge);
+        light(ultra, ultraBadge);
+        light(massless, masslessBadge);
+      },
+    );
   }
 }

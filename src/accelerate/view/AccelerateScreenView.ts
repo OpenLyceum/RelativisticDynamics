@@ -12,6 +12,7 @@
 import { DerivedProperty } from "scenerystack/axon";
 import { Range } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, VBox } from "scenerystack/scenery";
 import { ResetAllButton, RestartButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
@@ -162,15 +163,15 @@ export class AccelerateScreenView extends ScreenView {
     const q = common.quantities;
     const snapshot = model.snapshotProperty;
     const readoutValues = {
-      time: new DerivedProperty(
-        [model.timeProperty],
-        (t) => `${formatSignificant(t, ACCELERATE_VIEW.READOUT_DIGITS)} ns`,
+      time: new DerivedProperty([model.timeProperty, common.timeValuePatternStringProperty], (t, pattern) =>
+        StringUtils.fillIn(pattern, { value: formatSignificant(t, ACCELERATE_VIEW.READOUT_DIGITS) }),
       ),
-      distance: new DerivedProperty(
-        [snapshot],
-        (s) => `${formatSignificant(s.position, ACCELERATE_VIEW.POSITION_DIGITS)} m`,
+      distance: new DerivedProperty([snapshot, common.distanceValuePatternStringProperty], (s, pattern) =>
+        StringUtils.fillIn(pattern, { value: formatSignificant(s.position, ACCELERATE_VIEW.POSITION_DIGITS) }),
       ),
-      speed: new DerivedProperty([snapshot], (s) => `${formatBeta(s.beta)} c`),
+      speed: new DerivedProperty([snapshot, common.speedValuePatternStringProperty], (s, pattern) =>
+        StringUtils.fillIn(pattern, { value: formatBeta(s.beta) }),
+      ),
       gamma: new DerivedProperty([snapshot], (s) =>
         formatSignificant(gammaOfBeta(s.beta), ACCELERATE_VIEW.GAMMA_DIGITS),
       ),

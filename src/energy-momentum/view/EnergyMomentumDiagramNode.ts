@@ -196,7 +196,9 @@ export class EnergyMomentumDiagramNode extends Node {
         const showFrame = frameBeta !== 0;
 
         // Smallest zoom level that holds both points with a little headroom.
-        const needed = 1.08 * Math.max(Math.abs(labP), labE, showFrame ? Math.max(Math.abs(frameP), frameE) : 0);
+        const needed =
+          ENERGY_MOMENTUM.DIAGRAM_ZOOM_HEADROOM *
+          Math.max(Math.abs(labP), labE, showFrame ? Math.max(Math.abs(frameP), frameE) : 0);
         setZoom(ZOOM_LEVELS.find((level) => level >= needed) ?? P_MAX);
 
         place(labPoint, labLabel, labP, labE, false);

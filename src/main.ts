@@ -47,7 +47,7 @@ onReadyToLaunch(() => {
       tandem: Tandem.ROOT.createTandem("energyMomentumScreen"),
       backgroundColorProperty: RelativisticDynamicsColors.backgroundColorProperty,
     }),
-    new CollisionsScreen({
+    new CollisionsScreen(simPreferences, {
       name: stringManager.getScreenNames().collisionsStringProperty,
       tandem: Tandem.ROOT.createTandem("collisionsScreen"),
       backgroundColorProperty: RelativisticDynamicsColors.backgroundColorProperty,
@@ -81,12 +81,13 @@ onReadyToLaunch(() => {
       },
     }),
 
-    // Optional: fill in credits shown in Help → About
+    // Credits shown in Help → About
     credits: {
-      leadDesign: "",
-      softwareDevelopment: "",
-      team: "",
-      qualityAssurance: "",
+      leadDesign: "Martin Veillette",
+      softwareDevelopment: "Martin Veillette",
+      team: "OpenLyceum",
+      thanks:
+        "W. Bertozzi, Am. J. Phys. 32, 551 (1964), for the electron flight-time data; the Particle Data Group, Review of Particle Physics (2024), for rest energies; SceneryStack",
     },
   });
 

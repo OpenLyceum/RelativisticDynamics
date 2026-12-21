@@ -34,7 +34,8 @@ export class ThresholdsScreenSummaryContent extends ScreenSummaryContent {
       annihilationTwoPhotons: names.annihilationTwoPhotonsStringProperty,
     };
     const verdicts = a11y.verdicts;
-    const configurations = strings.configurations;
+    // Lower-case forms for mid-sentence use: translated words can't be lower-cased in code.
+    const configurations = a11y.configurationNames;
 
     // More dependencies than DerivedProperty's typed form allows, so derive from `.value`s.
     const currentDetailsProperty = DerivedProperty.deriveAny(
@@ -71,7 +72,7 @@ export class ThresholdsScreenSummaryContent extends ScreenSummaryContent {
             : configurations.fixedTargetStringProperty.value;
         return StringUtils.fillIn(a11y.currentDetailsPatternStringProperty.value, {
           reaction: reactionNames[model.reactionProperty.value.id].value,
-          configuration: configuration.toLowerCase(),
+          configuration,
           beam: formatEnergy(model.beamKineticEnergyProperty.value, THRESHOLDS_VIEW.SUMMARY_ENERGY_DIGITS),
           threshold: Number.isFinite(threshold)
             ? formatEnergy(threshold, THRESHOLDS_VIEW.SUMMARY_THRESHOLD_DIGITS)

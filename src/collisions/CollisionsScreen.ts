@@ -13,6 +13,7 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createCollisionsIcon } from "../common/RelativisticDynamicsScreenIcons.js";
+import type { RelativisticDynamicsPreferencesModel } from "../preferences/RelativisticDynamicsPreferencesModel.js";
 import RelativisticDynamicsColors from "../RelativisticDynamicsColors.js";
 import { CollisionsModel } from "./model/CollisionsModel.js";
 import { CollisionsKeyboardHelpContent } from "./view/CollisionsKeyboardHelpContent.js";
@@ -22,13 +23,13 @@ import { CollisionsScreenView } from "./view/CollisionsScreenView.js";
 type CollisionsScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class CollisionsScreen extends Screen<CollisionsModel, CollisionsScreenView> {
-  public constructor(options: CollisionsScreenOptions) {
+  public constructor(preferences: RelativisticDynamicsPreferencesModel, options: CollisionsScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
       () => new CollisionsModel(),
       // View factory — receives the model instance
       (model) =>
-        new CollisionsScreenView(model, {
+        new CollisionsScreenView(model, preferences, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<CollisionsScreenOptions, EmptySelfOptions, ScreenOptions>()(

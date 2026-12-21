@@ -129,6 +129,8 @@ export const ENERGY_MOMENTUM = {
    * through these zoom levels to keep the points on the chart.
    */
   DIAGRAM_ZOOM_LEVELS: [3, 6, 12, 24],
+  /** The chosen zoom level must exceed the largest coordinate by this factor, so points never sit on the edge. */
+  DIAGRAM_ZOOM_HEADROOM: 1.08,
   DIAGRAM_VIEW_WIDTH: 420,
 
   /** Default scaled momentum pc/S on the Set slider. */
@@ -412,6 +414,24 @@ export const COLLISIONS_VIEW = {
   PAD_RADIUS: 52,
   PAD_HANDLE_RADIUS: 8,
   PAD_KEYBOARD_STEP: 0.05,
+  /** Gaps placing the readouts column beside the momentum diagram, px. */
+  READOUTS_LEFT_GAP: 22,
+  READOUTS_TOP_RAISE: 18,
+  /** Gap between the play area and the conservation panel, px. */
+  CONSERVATION_LEFT_GAP: 16,
+  /** Gap between the conservation panel and the bodies panel below it, px. */
+  BODIES_PANEL_TOP_GAP: 10,
+  /** Model time the step-forward button advances, as wall-clock seconds at normal speed. */
+  STEP_FORWARD_DT: 1 / 15,
+  /** Two masses closer than this (m₀) count as equal for Newton's 90° reference. */
+  EQUAL_MASS_TOLERANCE: 1e-9,
+  /**
+   * A pointer drag released this close to the centre (fraction of c) snaps to rest, so a body
+   * can be put back exactly at rest (and Newton's 90° reference reappears). Keyboard drags never snap.
+   */
+  PAD_SNAP_SPEED: 0.02,
+  /** Shift-drag divides the keyboard step by this. */
+  PAD_FINE_STEP_DIVISOR: 5,
   PAD_LIGHT_LINE_WIDTH: 2,
   PAD_SPOKE_LINE_WIDTH: 2,
   SUMMARY_DIGITS: 3,

@@ -31,7 +31,8 @@ const ARROW_SCALE: number = COLLISIONS_VIEW.ARROW_SCALE;
 
 export class CollisionPlayAreaNode extends Node {
   public constructor(model: CollisionsModel, viewWidth: number, viewHeight: number) {
-    super();
+    // Lives as long as its screen and links to the screen's model without unlinking: never dispose it.
+    super({ isDisposable: false });
     const strings = StringManager.getInstance().getCollisionsStrings();
     const halfWidth = COLLISIONS.PLAY_AREA_HALF_WIDTH;
     const halfHeight = (halfWidth * viewHeight) / viewWidth;

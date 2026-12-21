@@ -28,7 +28,8 @@ const SAMPLES: number = THRESHOLDS_VIEW.CHART_SAMPLES;
 
 export class AvailableEnergyChartNode extends Node {
   public constructor(model: ThresholdsModel) {
-    super();
+    // Lives as long as its screen and links to the screen's model without unlinking: never dispose it.
+    super({ isDisposable: false });
     const strings = StringManager.getInstance().getThresholdsStrings();
 
     const chart = new ChartFrameNode({

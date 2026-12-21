@@ -151,11 +151,11 @@ export class EnergyMomentumControls {
 
     /** The selected quantity's value, formatted, for the label above the slider and for aria-valuetext. */
     const selectedValueProperty = new DerivedProperty(
-      [model.drivingQuantityProperty, model.labStateProperty],
-      (quantity, state) => {
+      [model.drivingQuantityProperty, model.labStateProperty, common.speedValuePatternStringProperty],
+      (quantity, state, speedPattern) => {
         switch (quantity) {
           case "speed":
-            return `${formatBeta(state.beta)} c`;
+            return StringUtils.fillIn(speedPattern, { value: formatBeta(state.beta) });
           case "momentum":
             return formatEnergy(state.momentum, ENERGY_MOMENTUM_VIEW.MOMENTUM_DIGITS, "/c");
           case "kineticEnergy":
@@ -185,12 +185,16 @@ export class EnergyMomentumControls {
       pdomCreateContextResponseAlert: () => {
         const state = model.labStateProperty.value;
         return StringUtils.fillIn(a11yResponses.statePatternStringProperty.value, {
-          speed: `${formatBeta(state.beta)} c`,
+          speed: StringUtils.fillIn(common.speedValuePatternStringProperty.value, { value: formatBeta(state.beta) }),
           energy: formatEnergy(state.energy, ENERGY_MOMENTUM_VIEW.ENERGY_DIGITS),
           kinetic: formatEnergy(state.kineticEnergy, ENERGY_MOMENTUM_VIEW.KINETIC_DIGITS),
         });
       },
-      pdomDependencies: [selectedValueProperty, a11yResponses.statePatternStringProperty],
+      pdomDependencies: [
+        selectedValueProperty,
+        a11yResponses.statePatternStringProperty,
+        common.speedValuePatternStringProperty,
+      ],
     });
 
     this.setPanel = new RelativisticDynamicsPanel(

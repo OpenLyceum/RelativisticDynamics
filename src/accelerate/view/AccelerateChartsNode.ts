@@ -42,7 +42,8 @@ export class AccelerateChartsNode extends Node {
    * @param showNewtonProperty - whether Newton's curves and marker are drawn (a simulation preference)
    */
   public constructor(model: AccelerateModel, showNewtonProperty: TReadOnlyProperty<boolean>) {
-    super();
+    // Lives as long as its screen and links to the screen's model without unlinking: never dispose it.
+    super({ isDisposable: false });
     const strings = StringManager.getInstance().getAccelerateStrings();
 
     // ── Left: speed or momentum against time ─────────────────────────────────

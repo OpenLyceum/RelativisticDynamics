@@ -26,7 +26,12 @@
       "custom": "Custom"
     },
     "speedValuePattern": "{{value}} c",
-    "massValuePattern": "{{value}} MeV/c²"
+    "massValuePattern": "{{value}} MeV/c²",
+    "timeValuePattern": "{{value}} ns",
+    "distanceValuePattern": "{{value}} m",
+    "labelValuePattern": "{{label}} = {{value}}",
+    "beforeAfterPattern": "{{before}} → {{after}}",
+    "sentencesPattern": "{{first}} {{second}}"
   },
   "accelerate": {
     "particleHeading": "Particle",
@@ -43,7 +48,7 @@
       "relativity": "Relativity"
     },
     "trackAxis": "Distance along the track (m)",
-    "fasterThanLight": "faster than light!",
+    "fasterThanLightPattern": "{{speed}}, faster than light!",
     "readoutsHeading": "Relativistic particle",
     "time": "Time t",
     "distance": "Distance x",
@@ -104,6 +109,7 @@
     },
     "cmAngle": "Angle in CM frame",
     "degreesPattern": "{{value}}°",
+    "velocityValuePattern": "{{speed}}, {{angle}}°",
     "frameHeading": "Viewed from",
     "frames": {
       "lab": "Lab frame",
@@ -130,6 +136,7 @@
     "openingAngle": "Opening angle",
     "newtonOpeningAngle": "Newton's prediction",
     "compositeMass": "Mass after sticking",
+    "compositeMassPattern": "{{mass}} ({{sum}})",
     "viewingLabel": "Viewed from: {{frame}}",
     "frameNames": {
       "lab": "lab",
@@ -141,6 +148,7 @@
   },
   "thresholds": {
     "reactionHeading": "Reaction",
+    "titlePattern": "{{name}}:   {{equation}}",
     "reactionNames": {
       "antiproton": "Antiproton production (Bevatron, 1955)",
       "pionProduction": "Pion production",
@@ -248,6 +256,11 @@
       },
       "currentDetailsPattern": "Viewed from the {{frame}}. Before: Σγmu = ({{px}}, {{py}}), total energy {{energy}}. After: Σγmu = ({{pxAfter}}, {{pyAfter}}), total energy {{energyAfter}}. Invariant mass {{sqrtS}}.",
       "newtonDetailsPattern": "Newton's Σmu goes from ({{nx}}, {{ny}}) to ({{nxAfter}}, {{nyAfter}}).",
+      "frameNames": {
+        "lab": "lab frame",
+        "centerOfMomentum": "centre-of-momentum frame",
+        "moving": "frame moving at {{beta}} c"
+      },
       "controls": {
         "presetHelp": "Sets the masses, velocities, collision type and frame to a ready-made example.",
         "mass": "Mass of {{body}}",
@@ -281,6 +294,10 @@
         "interactionHint": "Go to threshold, then compare the threshold for a fixed target with the one for a collider."
       },
       "currentDetailsPattern": "{{reaction}} with a {{configuration}}. Beam kinetic energy {{beam}}, threshold {{threshold}}. Available energy √s = {{sqrtS}}; the products need {{finalMass}}. {{verdict}}",
+      "configurationNames": {
+        "fixedTarget": "fixed target",
+        "collider": "head-on collider"
+      },
       "verdicts": {
         "allowed": "The reaction can happen.",
         "belowThreshold": "Not enough energy: the reaction cannot happen.",

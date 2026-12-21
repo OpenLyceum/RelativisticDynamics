@@ -8,6 +8,7 @@
  */
 
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, type Node, Text, type TPaint } from "scenerystack/scenery";
 import type { ParticleState } from "../../common/model/kinematics.js";
 import { RelativisticDynamicsPanel } from "../../common/RelativisticDynamicsPanel.js";
@@ -23,7 +24,7 @@ const VALUE_WIDTH: number = ENERGY_MOMENTUM_VIEW.READOUT_VALUE_WIDTH;
 
 type Row = {
   label: TReadOnlyProperty<string>;
-  value: (state: ParticleState, signedMomentum: number) => string;
+  value: (state: ParticleState, signedMomentum: number, speedPattern: string) => string;
   fill?: TPaint;
 };
 
@@ -36,7 +37,10 @@ export class EnergyMomentumReadoutNode extends RelativisticDynamicsPanel {
     const q = common.quantities;
 
     const rows: Row[] = [
-      { label: q.speedStringProperty, value: (s) => `${formatBeta(s.beta)} c` },
+      {
+        label: q.speedStringProperty,
+        value: (s, _signed, speedPattern) => StringUtils.fillIn(speedPattern, { value: formatBeta(s.beta) }),
+      },
       {
         label: q.gammaStringProperty,
         value: (s) =>
@@ -76,11 +80,13 @@ export class EnergyMomentumReadoutNode extends RelativisticDynamicsPanel {
       ],
     ];
     for (const row of rows) {
-      const labValueProperty = new DerivedProperty([model.labStateProperty, model.labMomentumProperty], (s, p) =>
-        row.value(s, p.px),
+      const labValueProperty = new DerivedProperty(
+        [model.labStateProperty, model.labMomentumProperty, common.speedValuePatternStringProperty],
+        (s, p, speedPattern) => row.value(s, p.px, speedPattern),
       );
-      const frameValueProperty = new DerivedProperty([model.frameStateProperty, model.frameMomentumProperty], (s, p) =>
-        row.value(s, p.px),
+      const frameValueProperty = new DerivedProperty(
+        [model.frameStateProperty, model.frameMomentumProperty, common.speedValuePatternStringProperty],
+        (s, p, speedPattern) => row.value(s, p.px, speedPattern),
       );
       disposables.push(labValueProperty, frameValueProperty);
       const valueOptions = {

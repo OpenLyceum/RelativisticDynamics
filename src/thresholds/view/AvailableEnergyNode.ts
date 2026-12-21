@@ -10,6 +10,7 @@
  */
 
 import { DerivedProperty, Multilink } from "scenerystack/axon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Line, Node, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
 import { formatBeta, formatEnergy } from "../../common/view/chartUtils.js";
 import { createReadoutRow } from "../../common/view/controlHelpers.js";
@@ -26,8 +27,10 @@ const READOUT_WIDTH: number = THRESHOLDS_VIEW.METER_READOUT_WIDTH;
 
 export class AvailableEnergyNode extends Node {
   public constructor(model: ThresholdsModel) {
-    super();
+    // Lives as long as its screen and links to the screen's model without unlinking: never dispose it.
+    super({ isDisposable: false });
     const strings = StringManager.getInstance().getThresholdsStrings();
+    const common = StringManager.getInstance().getCommonStrings();
 
     const title = new Text(strings.meterTitleStringProperty, {
       font: FONTS.CHART_TITLE,
@@ -69,7 +72,9 @@ export class AvailableEnergyNode extends Node {
       finalMass: new DerivedProperty([model.finalMassProperty], (v) =>
         formatEnergy(v, THRESHOLDS_VIEW.METER_VALUE_DIGITS),
       ),
-      cmSpeed: new DerivedProperty([model.cmVelocityProperty], (v) => `${formatBeta(v.magnitude)} c`),
+      cmSpeed: new DerivedProperty([model.cmVelocityProperty, common.speedValuePatternStringProperty], (v, pattern) =>
+        StringUtils.fillIn(pattern, { value: formatBeta(v.magnitude) }),
+      ),
       tiedUp: new DerivedProperty([model.initialStateProperty, model.sqrtSProperty], ([p1, p2], sqrtS) =>
         formatEnergy(Math.max(0, p1.energy + p2.energy - sqrtS), THRESHOLDS_VIEW.METER_VALUE_DIGITS),
       ),
@@ -132,8 +137,9 @@ export class AvailableEnergyNode extends Node {
         model.verdictProperty,
         strings.sqrtSLabelStringProperty,
         strings.finalMassLabelStringProperty,
+        common.labelValuePatternStringProperty,
       ],
-      (sqrtS, finalMass, verdict, sqrtSName, finalMassName) => {
+      (sqrtS, finalMass, verdict, sqrtSName, finalMassName, labelValuePattern) => {
         const scale = METER_WIDTH / (1.15 * Math.max(sqrtS, finalMass, 1e-9));
         bar.setRectWidth(sqrtS * scale);
         bar.fill =
@@ -141,10 +147,16 @@ export class AvailableEnergyNode extends Node {
             ? RelativisticDynamicsColors.allowedColorProperty
             : RelativisticDynamicsColors.forbiddenColorProperty;
         marker.x = finalMass * scale;
-        sqrtSLabel.string = `${sqrtSName} = ${formatEnergy(sqrtS, THRESHOLDS_VIEW.SQRT_S_LABEL_DIGITS)}`;
+        sqrtSLabel.string = StringUtils.fillIn(labelValuePattern, {
+          label: sqrtSName,
+          value: formatEnergy(sqrtS, THRESHOLDS_VIEW.SQRT_S_LABEL_DIGITS),
+        });
         sqrtSLabel.left = THRESHOLDS_VIEW.METER_LEFT_INSET;
         sqrtSLabel.top = METER_HEIGHT + THRESHOLDS_VIEW.SQRT_S_LABEL_TOP_GAP;
-        markerLabel.string = `${finalMassName} = ${formatEnergy(finalMass, THRESHOLDS_VIEW.MARKER_LABEL_DIGITS)}`;
+        markerLabel.string = StringUtils.fillIn(labelValuePattern, {
+          label: finalMassName,
+          value: formatEnergy(finalMass, THRESHOLDS_VIEW.MARKER_LABEL_DIGITS),
+        });
         markerLabel.centerX = Math.min(METER_WIDTH - markerLabel.width / 2, Math.max(markerLabel.width / 2, marker.x));
         markerLabel.bottom = THRESHOLDS_VIEW.MARKER_LABEL_BOTTOM;
       },

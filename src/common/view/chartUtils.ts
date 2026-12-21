@@ -10,7 +10,7 @@
  * and the matching label formatting.
  */
 
-import { toFixed } from "scenerystack/dot";
+import { roundSymmetric, toFixed } from "scenerystack/dot";
 import { CHART } from "../../RelativisticDynamicsConstants.js";
 
 /**
@@ -53,15 +53,36 @@ export const formatTickValue = (value: number, decimalPlaces: number): string =>
   return toFixed(value === 0 ? 0 : value, decimalPlaces);
 };
 
+/** Most decimal places formatSignificant will write; smaller values round to 0. */
+const MAX_SIGNIFICANT_DECIMALS = 20;
+
 /**
  * Format to `digits` significant figures, dropping trailing zeros. Used for γ,
  * which spans 1 to several thousand.
+ *
+ * Rounds through dot's `roundSymmetric` / `toFixed` rather than the native
+ * `Number.toPrecision`, whose rounding differs across browsers and which
+ * switches to exponent notation ("5.55e-17") for small or large values.
  */
 export const formatSignificant = (value: number, digits: number = CHART.DEFAULT_DIGITS): string => {
   if (!Number.isFinite(value)) {
     return "—";
   }
-  return String(Number(value.toPrecision(digits)));
+  if (value === 0) {
+    return "0";
+  }
+  const exponent = Math.floor(Math.log10(Math.abs(value)));
+  const step = 10 ** (exponent - digits + 1);
+  const rounded = roundSymmetric(value / step) * step;
+  if (rounded === 0) {
+    return "0";
+  }
+  // Rounding can carry into a new decade (9.996 → 10.0), which needs one decimal fewer.
+  const roundedExponent = Math.floor(Math.log10(Math.abs(rounded)));
+  const decimals = Math.min(MAX_SIGNIFICANT_DECIMALS, Math.max(0, digits - 1 - roundedExponent));
+  const text = toFixed(rounded, decimals);
+  const trimmed = text.includes(".") ? text.replace(/0+$/, "").replace(/\.$/, "") : text;
+  return trimmed === "-0" ? "0" : trimmed;
 };
 
 /**

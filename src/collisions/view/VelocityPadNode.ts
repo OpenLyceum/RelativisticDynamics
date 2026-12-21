@@ -34,8 +34,11 @@ export class VelocityPadNode extends Node {
     labelProperty: TReadOnlyProperty<string>,
     accessibleName: TReadOnlyProperty<string>,
   ) {
-    super();
+    // Lives as long as its screen and links to the screen's model without unlinking: never dispose it.
+    super({ isDisposable: false });
     const a11y = StringManager.getInstance().getCollisionsA11yStrings().controls;
+    const strings = StringManager.getInstance().getCollisionsStrings();
+    const common = StringManager.getInstance().getCommonStrings();
 
     const lightCircle = new Circle(RADIUS, {
       fill: RelativisticDynamicsColors.chartBackgroundColorProperty,
@@ -100,9 +103,16 @@ export class VelocityPadNode extends Node {
         mapPosition: clampToDisk,
         keyboardDragListenerOptions: {
           dragDelta: KEYBOARD_STEP * RADIUS,
-          shiftDragDelta: (KEYBOARD_STEP * RADIUS) / 5,
+          shiftDragDelta: (KEYBOARD_STEP * RADIUS) / COLLISIONS_VIEW.PAD_FINE_STEP_DIVISOR,
         },
-        end: () => handle.addAccessibleObjectResponse(valueResponse),
+        end: (event) => {
+          // A pointer can't land exactly on the origin, so a release near it means "at rest".
+          // Keyboard steps reach zero exactly and need small fine steps away from it, so they don't snap.
+          if (event && !event.isFromPDOM() && velocityProperty.value.magnitude < COLLISIONS_VIEW.PAD_SNAP_SPEED) {
+            velocityProperty.value = V2.ZERO;
+          }
+          handle.addAccessibleObjectResponse(valueResponse);
+        },
       }),
     );
 
@@ -110,14 +120,26 @@ export class VelocityPadNode extends Node {
     // rewriting the focused element's description on every step drops keyboard focus.
     let valueResponse = "";
 
-    Multilink.multilink([velocityProperty, a11y.velocityValueStringProperty], (velocity, pattern) => {
-      const view = transform.modelToViewPosition(velocity);
-      handle.center = view;
-      spoke.setLine(0, 0, view.x, view.y);
-      const speed = formatSignificant(velocity.magnitude, COLLISIONS_VIEW.PAD_SPEED_DIGITS);
-      const angle = roundSymmetric((Math.atan2(velocity.y, velocity.x) * 180) / Math.PI);
-      valueText.string = `${speed} c, ${velocity.magnitude < 1e-6 ? 0 : angle}°`;
-      valueResponse = StringUtils.fillIn(pattern, { speed, angle: velocity.magnitude < 1e-6 ? 0 : angle });
-    });
+    Multilink.multilink(
+      [
+        velocityProperty,
+        a11y.velocityValueStringProperty,
+        strings.velocityValuePatternStringProperty,
+        common.speedValuePatternStringProperty,
+      ],
+      (velocity, pattern, valuePattern, speedPattern) => {
+        const view = transform.modelToViewPosition(velocity);
+        handle.center = view;
+        spoke.setLine(0, 0, view.x, view.y);
+        const speed = formatSignificant(velocity.magnitude, COLLISIONS_VIEW.PAD_SPEED_DIGITS);
+        const angle =
+          velocity.magnitude < 1e-6 ? 0 : roundSymmetric((Math.atan2(velocity.y, velocity.x) * 180) / Math.PI);
+        valueText.string = StringUtils.fillIn(valuePattern, {
+          speed: StringUtils.fillIn(speedPattern, { value: speed }),
+          angle,
+        });
+        valueResponse = StringUtils.fillIn(pattern, { speed, angle });
+      },
+    );
   }
 }
