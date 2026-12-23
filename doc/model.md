@@ -67,7 +67,9 @@ One canonical state, x = pc/S, where S = mc² for a massive particle and 1 MeV f
 one. In those units every massive particle has the same mass shell E/S = √(x² + 1), so switching
 particles keeps β and γ. The "Set" slider is linear in whichever of β, p, K or E is selected; the
 others are derived from x. The (pc, E) diagram uses equal axis scales, so the light line sits at
-45°, and zooms out in steps (±3, ±6, ±12, ±24) to keep the points on the chart.
+45°, and zooms out in steps (±3, ±6, ±12, ±24, ±48, ±72) to keep the points on the chart: the largest
+E′/mc² the controls reach is about 63. A massless particle always has some energy (x ≥ 0.1), since a
+photon of zero energy does not exist.
 
 The observer moves along the particle's direction at β_obs ∈ [−0.95, 0.95]; the observed
 four-momentum is the lab one boosted by β_obs and so stays on the same hyperbola. For a photon the
@@ -80,7 +82,8 @@ Limit badges: at rest when β < 10⁻³; ultrarelativistic from γ = 5 (E and pc
 
 Each body has a mass and a lab-frame velocity (|u| ≤ 0.95). The bodies meet at a single event,
 placed at the origin of space and time, so every worldline is straight and passes through it, and
-a boost (which fixes the origin) only changes velocities. In any frame a body is at v′t′.
+a boost (which fixes the origin) only changes velocities. In any frame a body is at v′t′. A run starts
+up to 4 s before the collision, later when a body would otherwise begin outside the play area.
 
 - **Elastic:** boost both four-momenta to the CM frame, rotate both by the CM scattering angle
   θ* (they stay equal and opposite), boost back. Masses are unchanged.
@@ -121,7 +124,11 @@ The drawn final state is chosen to be readable, not typical: every product gets 
 momentum p*, directions equally spaced, with p* fixed by Σ√(p*² + mᵢ²) = √s (bisection). At
 threshold p* = 0: all products at rest in the CM frame, moving together at β_cm in the lab. The
 "kinetic energy of the CM motion" readout is E_lab − √s, the part of the supplied energy that
-cannot make particles.
+cannot make particles, computed as p²/(E_lab + √s) so that no digits cancel.
+
+Beside the lead nucleus, √s and Σm_f c² are both 194 GeV and differ by about 1 MeV. When the products
+are less than 1 % heavier than the reactants, the meter and chart therefore measure energies from the
+reactants' rest energy M_i c², and the difference √s − Σm_f c² has its own readout for every reaction.
 
 The beam slider spans 0 to 3 × threshold (10 beam rest energies, or 10 MeV for a photon beam, when
 there is no positive threshold), stored as a fraction so the slider keeps its meaning across

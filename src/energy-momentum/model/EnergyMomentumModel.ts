@@ -36,7 +36,7 @@ const PRESET_MASS: Readonly<Record<Exclude<ParticleChoice, "custom">, number>> =
   photon: 0,
 };
 
-const { MAX_SCALED_MOMENTUM, PHOTON_SCALE_MEV, MAX_FRAME_BETA } = ENERGY_MOMENTUM;
+const { MAX_SCALED_MOMENTUM, MIN_MASSLESS_SCALED_MOMENTUM, PHOTON_SCALE_MEV, MAX_FRAME_BETA } = ENERGY_MOMENTUM;
 
 /** Speed corresponding to {@link MAX_SCALED_MOMENTUM} for a massive particle. */
 const MAX_BETA = MAX_SCALED_MOMENTUM / Math.hypot(MAX_SCALED_MOMENTUM, 1);
@@ -112,8 +112,12 @@ export class EnergyMomentumModel implements TModel {
       particleStateFromMomentum(mass, p.px),
     );
 
-    // A massless particle has no adjustable speed: fall back to setting its energy.
+    // A massless particle always moves at c, so it cannot be left at rest with no energy...
     this.isMasslessProperty.link((massless) => {
+      if (massless && this.scaledMomentumProperty.value < MIN_MASSLESS_SCALED_MOMENTUM) {
+        this.scaledMomentumProperty.value = MIN_MASSLESS_SCALED_MOMENTUM;
+      }
+      // ...and has no adjustable speed: fall back to setting its energy.
       if (massless && this.drivingQuantityProperty.value === "speed") {
         this.drivingQuantityProperty.value = "totalEnergy";
       }
@@ -123,11 +127,11 @@ export class EnergyMomentumModel implements TModel {
   /**
    * The driving quantity as a fraction u ∈ [0, 1] of its slider range. The map is
    * linear in the quantity itself, so dragging β towards 1 makes p and E run away,
-   * which is the chapter's point.
+   * which is the chapter's point. A massless particle's range starts above zero energy.
    */
   public static sliderFractionOf(quantity: DrivingQuantity, x: number, massless: boolean): number {
     if (massless) {
-      return x / MAX_SCALED_MOMENTUM;
+      return (x - MIN_MASSLESS_SCALED_MOMENTUM) / (MAX_SCALED_MOMENTUM - MIN_MASSLESS_SCALED_MOMENTUM);
     }
     switch (quantity) {
       case "speed":
@@ -144,7 +148,7 @@ export class EnergyMomentumModel implements TModel {
   public static scaledMomentumOf(quantity: DrivingQuantity, u: number, massless: boolean): number {
     const f = Math.max(0, Math.min(1, u));
     if (massless) {
-      return f * MAX_SCALED_MOMENTUM;
+      return MIN_MASSLESS_SCALED_MOMENTUM + f * (MAX_SCALED_MOMENTUM - MIN_MASSLESS_SCALED_MOMENTUM);
     }
     switch (quantity) {
       case "speed": {

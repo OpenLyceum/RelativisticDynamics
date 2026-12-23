@@ -3,7 +3,8 @@
  *
  * Screen summary for the Thresholds screen. "Current details" names the reaction
  * and the accelerator type, gives the beam energy against the threshold and √s
- * against the products' rest energy, and states the verdict.
+ * against the products' rest energy, with the difference between them (it can be too small to
+ * show in either number), and states the verdict.
  */
 
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
@@ -34,6 +35,8 @@ export class ThresholdsScreenSummaryContent extends ScreenSummaryContent {
       annihilationTwoPhotons: names.annihilationTwoPhotonsStringProperty,
     };
     const verdicts = a11y.verdicts;
+    const surplusPatterns = a11y.surplusPatterns;
+    const sentencesPatternProperty = sm.getCommonStrings().sentencesPatternStringProperty;
     // Lower-case forms for mid-sentence use: translated words can't be lower-cased in code.
     const configurations = a11y.configurationNames;
 
@@ -46,6 +49,7 @@ export class ThresholdsScreenSummaryContent extends ScreenSummaryContent {
         model.thresholdProperty,
         model.sqrtSProperty,
         model.finalMassProperty,
+        model.surplusProperty,
         model.verdictProperty,
         a11y.currentDetailsPatternStringProperty,
         verdicts.allowedStringProperty,
@@ -54,6 +58,10 @@ export class ThresholdsScreenSummaryContent extends ScreenSummaryContent {
         configurations.fixedTargetStringProperty,
         configurations.colliderStringProperty,
         strings.infinityStringProperty,
+        surplusPatterns.overStringProperty,
+        surplusPatterns.exactStringProperty,
+        surplusPatterns.shortStringProperty,
+        sentencesPatternProperty,
         ...Object.values(reactionNames),
       ],
       () => {
@@ -66,6 +74,17 @@ export class ThresholdsScreenSummaryContent extends ScreenSummaryContent {
               ? verdicts.forbiddenStringProperty
               : verdicts.belowThresholdStringProperty
         ).value;
+        const surplus = model.surplusProperty.value;
+        const surplusPattern = (
+          surplus > 0
+            ? surplusPatterns.overStringProperty
+            : surplus < 0
+              ? surplusPatterns.shortStringProperty
+              : surplusPatterns.exactStringProperty
+        ).value;
+        const surplusText = StringUtils.fillIn(surplusPattern, {
+          surplus: formatEnergy(Math.abs(surplus), THRESHOLDS_VIEW.SUMMARY_ENERGY_DIGITS),
+        });
         const configuration =
           model.configurationProperty.value === BeamConfiguration.COLLIDER
             ? configurations.colliderStringProperty.value
@@ -79,7 +98,11 @@ export class ThresholdsScreenSummaryContent extends ScreenSummaryContent {
             : strings.infinityStringProperty.value,
           sqrtS: formatEnergy(model.sqrtSProperty.value, THRESHOLDS_VIEW.SUMMARY_ENERGY_DIGITS),
           finalMass: formatEnergy(model.finalMassProperty.value, THRESHOLDS_VIEW.SUMMARY_ENERGY_DIGITS),
-          verdict: verdictText,
+          // How much energy is to spare means nothing when no energy is enough.
+          verdict:
+            verdict === Verdict.FORBIDDEN
+              ? verdictText
+              : StringUtils.fillIn(sentencesPatternProperty.value, { first: surplusText, second: verdictText }),
         });
       },
     );

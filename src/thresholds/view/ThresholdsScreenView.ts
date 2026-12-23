@@ -22,7 +22,13 @@ import { formatEnergy } from "../../common/view/chartUtils.js";
 import { createPushButton, createRadioButtonGroup, createSectionHeader } from "../../common/view/controlHelpers.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import RelativisticDynamicsColors from "../../RelativisticDynamicsColors.js";
-import { CONTROL_WIDTH, FONTS, SCREEN_VIEW_MARGIN, THRESHOLDS_VIEW } from "../../RelativisticDynamicsConstants.js";
+import {
+  CONTROL_WIDTH,
+  FONTS,
+  SCREEN_VIEW_MARGIN,
+  THRESHOLDS,
+  THRESHOLDS_VIEW,
+} from "../../RelativisticDynamicsConstants.js";
 
 import { BeamConfiguration, REACTIONS, type Reaction, type ReactionId, Verdict } from "../model/reactions.js";
 import type { ThresholdsModel } from "../model/ThresholdsModel.js";
@@ -105,7 +111,7 @@ export class ThresholdsScreenView extends ScreenView {
     meter.left = labFrame.left;
     meter.top = labFrame.bottom + 18;
     const chart = new AvailableEnergyChartNode(model);
-    chart.left = cmFrame.left + 42;
+    chart.x = cmFrame.left + THRESHOLDS_VIEW.CHART_PLOT_LEFT;
     chart.top = labFrame.bottom + 18;
 
     // ── Controls ───────────────────────────────────────────────────────────────
@@ -160,6 +166,17 @@ export class ThresholdsScreenView extends ScreenView {
     const beamValueProperty = new DerivedProperty([model.beamKineticEnergyProperty], (k) =>
       formatEnergy(k, THRESHOLDS_VIEW.BEAM_VALUE_DIGITS),
     );
+    // The range is three times the threshold only when there is a positive threshold.
+    const beamHelpProperty = new DerivedProperty(
+      [
+        model.thresholdProperty,
+        a11y.beamEnergyHelpStringProperty,
+        a11y.beamEnergyHelpZeroThresholdStringProperty,
+        a11y.beamEnergyHelpNoThresholdStringProperty,
+      ],
+      (threshold, help, zeroHelp, noneHelp) =>
+        Number.isFinite(threshold) ? (threshold > 0 ? help : zeroHelp) : noneHelp,
+    );
     const beamSlider = new HSlider(model.energyFractionProperty, new Range(0, 1), {
       trackSize: new Dimension2(CONTROL_WIDTH - 20, THRESHOLDS_VIEW.BEAM_SLIDER_TRACK_HEIGHT),
       thumbSize: new Dimension2(THRESHOLDS_VIEW.BEAM_SLIDER_THUMB_WIDTH, THRESHOLDS_VIEW.BEAM_SLIDER_THUMB_HEIGHT),
@@ -169,7 +186,7 @@ export class ThresholdsScreenView extends ScreenView {
       shiftKeyboardStep: 1 / 600,
       pageKeyboardStep: 1 / 6,
       accessibleName: a11y.beamEnergyStringProperty,
-      accessibleHelpText: a11y.beamEnergyHelpStringProperty,
+      accessibleHelpText: beamHelpProperty,
       pdomCreateAriaValueText: () => beamValueProperty.value,
       pdomCreateContextResponseAlert: () => {
         const verdict = model.verdictProperty.value;
@@ -187,12 +204,16 @@ export class ThresholdsScreenView extends ScreenView {
         verdicts.forbiddenStringProperty,
       ],
     });
-    // Tick at threshold (one third of the way along, by construction).
-    beamSlider.addMajorTick(1 / 3);
+    // Tick at threshold (one third of the way along, by construction), where there is a positive one.
+    beamSlider.addMajorTick(1 / THRESHOLDS.BEAM_RANGE_OVER_THRESHOLD);
+    model.thresholdProperty.link((threshold) => {
+      beamSlider.majorTicksVisible = Number.isFinite(threshold) && threshold > 0;
+    });
     const thresholdButton = createPushButton(strings.goToThresholdStringProperty, {
       accessibleName: a11y.goToThresholdStringProperty,
       accessibleHelpText: a11y.goToThresholdHelpStringProperty,
       accessibleContextResponse: a11yResponses.atThresholdStringProperty,
+      enabledProperty: model.hasThresholdProperty,
       listener: () => model.goToThreshold(),
     });
     const beamPanel = new RelativisticDynamicsPanel(

@@ -55,7 +55,7 @@ export class AccelerateScreenView extends ScreenView {
     providedOptions?: AccelerateScreenViewOptions,
   ) {
     const options = optionize<AccelerateScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
-      { screenSummaryContent: new AccelerateScreenSummaryContent(model) },
+      { screenSummaryContent: new AccelerateScreenSummaryContent(model, preferences.showNewtonProperty) },
       providedOptions,
     );
     super(options);

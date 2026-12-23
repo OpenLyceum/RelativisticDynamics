@@ -80,7 +80,7 @@ export class AccelerateChartsNode extends Node {
     timeChart.plotLayer.children = [tLight, tRelativity, tNewton];
     const cLabel = new Text(strings.speedOfLightStringProperty, {
       font: FONTS.READOUT_VALUE,
-      fill: RelativisticDynamicsColors.lightColorProperty,
+      fill: RelativisticDynamicsColors.lightTextColorProperty,
     });
     const momentumNote = new Text(strings.momentumNoteStringProperty, {
       font: FONTS.TICK_LABEL,

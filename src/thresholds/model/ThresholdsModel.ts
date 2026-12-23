@@ -20,10 +20,13 @@ import { THRESHOLDS } from "../../RelativisticDynamicsConstants.js";
 import {
   availableEnergy,
   BeamConfiguration,
+  cmMotionEnergy,
+  energySurplus,
   finalMass,
   initialState,
   isForbidden,
   labFinalState,
+  plotEnergyOrigin,
   REACTIONS,
   type Reaction,
   type ReactionId,
@@ -58,6 +61,9 @@ export class ThresholdsModel implements TModel {
   /** Threshold kinetic energy of the beam (per beam in a collider), MeV; ∞ if forbidden. */
   public readonly thresholdProperty: TReadOnlyProperty<number>;
 
+  /** Whether some beam energy (possibly zero) is the threshold, so the beam can be set to it. */
+  public readonly hasThresholdProperty: TReadOnlyProperty<boolean>;
+
   /** Top of the beam slider, MeV. */
   public readonly beamRangeProperty: TReadOnlyProperty<number>;
 
@@ -72,6 +78,15 @@ export class ThresholdsModel implements TModel {
 
   /** Σm_f, MeV. */
   public readonly finalMassProperty: TReadOnlyProperty<number>;
+
+  /** √s − Σm_f, MeV: energy to spare (positive) or missing (negative). */
+  public readonly surplusProperty: TReadOnlyProperty<number>;
+
+  /** Energy tied up in the motion of the centre of momentum, MeV. */
+  public readonly cmMotionEnergyProperty: TReadOnlyProperty<number>;
+
+  /** The energy that plots of √s are measured from, MeV; see {@link plotEnergyOrigin}. */
+  public readonly plotEnergyOriginProperty: TReadOnlyProperty<number>;
 
   public readonly verdictProperty: TReadOnlyProperty<Verdict>;
 
@@ -102,6 +117,9 @@ export class ThresholdsModel implements TModel {
     this.thresholdProperty = new DerivedProperty([this.reactionProperty, this.configurationProperty], (r, c) =>
       thresholdKineticEnergy(r, c),
     );
+    this.hasThresholdProperty = new DerivedProperty([this.thresholdProperty], (threshold) =>
+      Number.isFinite(threshold),
+    );
     this.beamRangeProperty = new DerivedProperty([this.reactionProperty, this.thresholdProperty], (r, threshold) =>
       Number.isFinite(threshold) && threshold > 0
         ? THRESHOLDS.BEAM_RANGE_OVER_THRESHOLD * threshold
@@ -120,6 +138,14 @@ export class ThresholdsModel implements TModel {
       (r, c, k) => availableEnergy(r, c, k),
     );
     this.finalMassProperty = new DerivedProperty([this.reactionProperty], (r) => finalMass(r));
+    this.surplusProperty = new DerivedProperty([this.reactionProperty, this.sqrtSProperty], (r, sqrtS) =>
+      energySurplus(r, sqrtS),
+    );
+    this.cmMotionEnergyProperty = new DerivedProperty(
+      [this.reactionProperty, this.configurationProperty, this.beamKineticEnergyProperty],
+      (r, c, k) => cmMotionEnergy(r, c, k),
+    );
+    this.plotEnergyOriginProperty = new DerivedProperty([this.reactionProperty], (r) => plotEnergyOrigin(r));
     this.verdictProperty = new DerivedProperty([this.reactionProperty, this.sqrtSProperty], (r, sqrtS) =>
       verdictFor(r, sqrtS),
     );

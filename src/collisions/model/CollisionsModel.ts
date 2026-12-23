@@ -23,9 +23,10 @@ import { Range, Vector2, Vector2Property } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
 import { TimeSpeed } from "scenerystack/scenery-phet";
 import { gammaOfBeta } from "../../common/model/kinematics.js";
-import { COLLISIONS } from "../../RelativisticDynamicsConstants.js";
+import { COLLISIONS, COLLISIONS_VIEW } from "../../RelativisticDynamicsConstants.js";
 
 import {
+  approachDuration,
   type CollisionMode,
   type CollisionState,
   centerOfMomentumVelocity,
@@ -43,6 +44,10 @@ export type FrameChoice = (typeof FrameChoiceValues)[number];
 const CollisionModeValues = ["elastic", "inelastic"] as const satisfies readonly CollisionMode[];
 
 const T = COLLISIONS.RUN_HALF_DURATION;
+
+/** Half-size of the box the bodies start inside: a little less than the play area, which has equal scales. */
+const START_HALF_WIDTH = COLLISIONS.START_EDGE_FRACTION * COLLISIONS.PLAY_AREA_HALF_WIDTH;
+const START_HALF_HEIGHT = (START_HALF_WIDTH * COLLISIONS_VIEW.PLAY_HEIGHT) / COLLISIONS_VIEW.PLAY_WIDTH;
 
 export class CollisionsModel implements TModel {
   public readonly mass1Property: NumberProperty;
@@ -78,6 +83,9 @@ export class CollisionsModel implements TModel {
 
   /** The collision as seen from the viewing frame. */
   public readonly viewStateProperty: TReadOnlyProperty<CollisionState>;
+
+  /** When a run starts (negative): late enough that both bodies are in the play area. */
+  public readonly startTimeProperty: TReadOnlyProperty<number>;
 
   /** Totals before and after, in the viewing frame. */
   public readonly totalsBeforeProperty: TReadOnlyProperty<Totals>;
@@ -135,10 +143,22 @@ export class CollisionsModel implements TModel {
     this.totalsAfterProperty = new DerivedProperty([this.viewStateProperty], (s) => totalsOf(s.outgoing));
     this.invariantMassProperty = new DerivedProperty([this.labStateProperty], (s) => invariantMass(s.incoming));
 
+    this.startTimeProperty = new DerivedProperty(
+      [this.viewStateProperty],
+      (s) => -approachDuration(s.incoming, START_HALF_WIDTH, START_HALF_HEIGHT, T),
+    );
+    // A run waiting at its start stays there when the start moves; a clock before the new start moves up to it.
+    this.timeProperty.value = this.startTimeProperty.value;
+    this.startTimeProperty.lazyLink((start, oldStart) => {
+      if (this.timeProperty.value === oldStart || this.timeProperty.value < start) {
+        this.timeProperty.value = start;
+      }
+    });
+
     // Pressing play on a finished run starts it again.
     this.isPlayingProperty.lazyLink((playing) => {
       if (playing && this.timeProperty.value >= T) {
-        this.timeProperty.value = -T;
+        this.timeProperty.value = this.startTimeProperty.value;
       }
     });
   }
@@ -146,7 +166,7 @@ export class CollisionsModel implements TModel {
   /** Back to the start of the run, paused. */
   public restart(): void {
     this.isPlayingProperty.value = false;
-    this.timeProperty.value = -T;
+    this.timeProperty.value = this.startTimeProperty.value;
   }
 
   /**

@@ -64,7 +64,13 @@ export class CollisionsScreenView extends ScreenView {
     // Newton's Σmu shows only when the screen's checkbox is on AND the sim preference allows Newton at all.
     const newtonShownProperty = DerivedProperty.and([model.showNewtonProperty, preferences.showNewtonProperty]);
     const options = optionize<CollisionsScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
-      { screenSummaryContent: new CollisionsScreenSummaryContent(model, newtonShownProperty) },
+      {
+        screenSummaryContent: new CollisionsScreenSummaryContent(
+          model,
+          newtonShownProperty,
+          preferences.showNewtonProperty,
+        ),
+      },
       providedOptions,
     );
     super(options);
@@ -109,6 +115,7 @@ export class CollisionsScreenView extends ScreenView {
     );
     // Newton's 90° holds for equal masses with the target at rest in the lab. Masses come from a
     // stepped slider, so compare them with a tolerance; a pointer release near the pad's centre snaps to rest.
+    // A head-on or a missed collision leaves one body at rest, so there Newton has no opening angle either.
     const newtonReferenceVisibleProperty = new DerivedProperty(
       [
         model.modeProperty,
@@ -116,14 +123,16 @@ export class CollisionsScreenView extends ScreenView {
         model.mass2Property,
         model.velocity2Property,
         model.frameProperty,
+        model.viewStateProperty,
         preferences.showNewtonProperty,
       ],
-      (mode, m1, m2, u2, frame, showNewton) =>
+      (mode, m1, m2, u2, frame, state, showNewton) =>
         showNewton &&
         mode === "elastic" &&
         Math.abs(m1 - m2) < COLLISIONS_VIEW.EQUAL_MASS_TOLERANCE &&
-        u2.magnitude === 0 &&
-        frame === "lab",
+        u2.magnitude < COLLISIONS_VIEW.REST_SPEED_TOLERANCE &&
+        frame === "lab" &&
+        openingAngle(state.outgoing) !== null,
     );
     const openingRow = createReadoutRow(
       strings.openingAngleStringProperty,

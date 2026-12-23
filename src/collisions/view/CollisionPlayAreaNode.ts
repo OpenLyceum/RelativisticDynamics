@@ -125,6 +125,7 @@ export class CollisionPlayAreaNode extends Node {
       [
         model.viewStateProperty,
         model.timeProperty,
+        model.startTimeProperty,
         model.modeProperty,
         model.frameProperty,
         model.frameBetaProperty,
@@ -133,7 +134,7 @@ export class CollisionPlayAreaNode extends Node {
         strings.frameNames.centerOfMomentumStringProperty,
         strings.frameNames.movingStringProperty,
       ],
-      (state, time, mode, frame, beta, viewingPattern, labName, cmName, movingPattern) => {
+      (state, time, start, mode, frame, beta, viewingPattern, labName, cmName, movingPattern) => {
         const before = time < 0;
         const [in1, in2] = state.incoming;
         if (in1 && in2) {
@@ -154,7 +155,6 @@ export class CollisionPlayAreaNode extends Node {
 
         // Trails: each incoming body from the start of the run to now (or to the collision),
         // each outgoing body from the collision to now.
-        const start = -COLLISIONS.RUN_HALF_DURATION;
         const shape = new Shape();
         for (const body of state.incoming) {
           shape.moveToPoint(toView(positionAt(body, start))).lineToPoint(toView(positionAt(body, Math.min(time, 0))));

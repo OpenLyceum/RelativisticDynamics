@@ -80,7 +80,7 @@ export class AccelerateTrackNode extends Node {
     const light = makeLane(
       0,
       strings.lanes.lightStringProperty,
-      RelativisticDynamicsColors.lightColorProperty,
+      RelativisticDynamicsColors.lightTextColorProperty,
       new Rectangle(
         ACCELERATE_VIEW.LIGHT_PULSE_X,
         ACCELERATE_VIEW.LIGHT_PULSE_Y,

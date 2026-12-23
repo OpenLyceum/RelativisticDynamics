@@ -117,6 +117,8 @@ export const ENERGY_MOMENTUM = {
   MAX_FRAME_BETA: 0.95,
   /** Largest x = pc/S the controls reach (γ ≈ 10.05, β ≈ 0.995 for a massive particle). */
   MAX_SCALED_MOMENTUM: 10,
+  /** Smallest x for a massless particle: a photon of zero energy does not exist. */
+  MIN_MASSLESS_SCALED_MOMENTUM: 0.1,
   /** The scale energy S used for massless particles, MeV. */
   PHOTON_SCALE_MEV: 1,
   /** From this γ up the particle is labelled ultrarelativistic (E and pc then differ by under 2 %). */
@@ -128,7 +130,7 @@ export const ENERGY_MOMENTUM = {
    * photon), drawn with equal pixel scales so the light line sits at 45°. P steps
    * through these zoom levels to keep the points on the chart.
    */
-  DIAGRAM_ZOOM_LEVELS: [3, 6, 12, 24],
+  DIAGRAM_ZOOM_LEVELS: [3, 6, 12, 24, 48, 72],
   /** The chosen zoom level must exceed the largest coordinate by this factor, so points never sit on the edge. */
   DIAGRAM_ZOOM_HEADROOM: 1.08,
   DIAGRAM_VIEW_WIDTH: 420,
@@ -148,10 +150,12 @@ export const COLLISIONS = {
   MAX_SPEED: 0.95,
   /** Range of the free frame-velocity slider. */
   MAX_FRAME_BETA: 0.95,
-  /** Half-width of the play area in model units (light-seconds); bodies move this far before/after. */
+  /** Half-width of the play area in model units (light-seconds). */
   PLAY_AREA_HALF_WIDTH: 3,
-  /** How long, in model seconds, each run lasts on either side of the collision. */
+  /** Model seconds a run lasts after the collision, and the longest it can last before it. */
   RUN_HALF_DURATION: 4,
+  /** A run starts with every body within this fraction of the play area's half-width and half-height. */
+  START_EDGE_FRACTION: 0.75,
   /** Model seconds per wall-clock second. */
   TIME_SCALE: 1,
   /** Disk radius in pixels for a body of unit mass (scales as √mass). */
@@ -183,6 +187,13 @@ export const THRESHOLDS = {
   DEFAULT_FRACTION: 0.5,
   /** Beam range when the threshold is zero: this many beam rest energies (or MeV for a photon). */
   FALLBACK_RANGE_FACTOR: 10,
+  /** Relative roundoff allowed when comparing √s with Σm_f. */
+  RELATIVE_TOLERANCE: 1e-12,
+  /**
+   * When the products are heavier than the reactants by less than this fraction of their total
+   * rest energy, energies are plotted relative to the initial rest energy so the difference shows.
+   */
+  SMALL_MASS_CHANGE_FRACTION: 0.01,
 } as const;
 
 /** Shared kinematic numerics (natural units, c = 1). */
@@ -200,6 +211,7 @@ export const PANEL = {
 export const CHART = {
   AXIS_LABEL_TOP_OFFSET: 20,
   RIGHT_AXIS_INSET: -32,
+  AXIS_LABEL_TICK_GAP: 3,
   DEFAULT_DIGITS: 3,
 } as const;
 /** Shared control-helper layout (px); factors are dimensionless. */
@@ -432,6 +444,8 @@ export const COLLISIONS_VIEW = {
   PAD_SNAP_SPEED: 0.02,
   /** Shift-drag divides the keyboard step by this. */
   PAD_FINE_STEP_DIVISOR: 5,
+  /** Speeds below this (fraction of c) count as at rest. */
+  REST_SPEED_TOLERANCE: 1e-9,
   PAD_LIGHT_LINE_WIDTH: 2,
   PAD_SPOKE_LINE_WIDTH: 2,
   SUMMARY_DIGITS: 3,
@@ -455,7 +469,6 @@ export const ENERGY_MOMENTUM_VIEW = {
   LIGHT_LINE_DASH: 6,
   LIGHT_LINE_GAP: 4,
   DROP_LINE_DASH: 3,
-  DROP_LINE_WIDTH: 3,
   ZOOM_BUTTON_TOP_FACTOR: 0.55,
   ZOOM_BUTTON_TOP_GAP: 6,
   ZOOM_BUTTON_LEFT_GAP: 8,
@@ -526,6 +539,15 @@ export const THRESHOLDS_VIEW = {
   CURVE_LABEL_MAX_WIDTH: 90,
   CHART_LEFT_INSET: 4,
   CHART_CHILDREN_SPACING: 6,
+  /** How far the chart's title starts to the left of its plotting area, px. */
+  CHART_TITLE_OVERHANG: 47,
+  /** Left edge of the chart's plotting area, measured from the left edge of the CM frame, px. */
+  CHART_PLOT_LEFT: 89,
+  /**
+   * With a fixed target selected, a collider line this many times taller than everything else is
+   * left to run off the top of the chart, so the fixed-target crossing stays readable.
+   */
+  COLLIDER_CLIP_RATIO: 10,
   METER_FORMAT_DIGITS: 4,
   METER_VALUE_DIGITS: 4,
   SQRT_S_LABEL_DIGITS: 4,

@@ -112,10 +112,12 @@ export class ChartFrameNode extends Node {
       xAxisLabel.centerX = options.viewWidth / 2;
       xAxisLabel.top = options.viewHeight + CHART.AXIS_LABEL_TOP_OFFSET;
       yAxisLabel.centerY = options.viewHeight / 2;
-      yAxisLabel.right = CHART.RIGHT_AXIS_INSET;
+      // Clear of the tick labels, which can be five or six digits wide.
+      yAxisLabel.right = Math.min(CHART.RIGHT_AXIS_INSET, this.labelsY.left - CHART.AXIS_LABEL_TICK_GAP);
     };
     xAxisLabel.boundsProperty.lazyLink(placeAxisLabels);
     yAxisLabel.boundsProperty.lazyLink(placeAxisLabels);
+    this.labelsY.boundsProperty.lazyLink(placeAxisLabels);
     placeAxisLabels();
 
     this.children = [

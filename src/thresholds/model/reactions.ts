@@ -23,6 +23,7 @@ import {
   thresholdKineticEnergyFixedTarget,
 } from "../../common/model/kinematics.js";
 import { PARTICLES, type Particle, totalMass } from "../../common/model/particles.js";
+import { THRESHOLDS } from "../../RelativisticDynamicsConstants.js";
 
 export type ReactionId =
   | "antiproton"
@@ -145,12 +146,41 @@ export const suppliedKineticEnergy = (
   return p1.kineticEnergy + p2.kineticEnergy;
 };
 
+/**
+ * The part of the energy tied up in the motion of the centre of momentum, E − √s.
+ * Written as p²/(E + √s), which loses no digits when it is a tiny part of E and is
+ * exactly zero in a collider, where the total momentum is zero.
+ */
+export const cmMotionEnergy = (r: Reaction, configuration: BeamConfiguration, beamKineticEnergy: number): number => {
+  const [p1, p2] = initialState(r, configuration, beamKineticEnergy);
+  const total = p1.plus(p2);
+  return total.momentumMagnitude ** 2 / (total.energy + availableEnergy(r, configuration, beamKineticEnergy));
+};
+
+/** √s − Σm_f: positive when there is energy to spare, negative when it falls short, 0 at threshold. */
+export const energySurplus = (r: Reaction, sqrtS: number): number => {
+  const needed = finalMass(r);
+  const surplus = sqrtS - needed;
+  return Math.abs(surplus) <= needed * THRESHOLDS.RELATIVE_TOLERANCE ? 0 : surplus;
+};
+
+/**
+ * The energy that plots of √s are measured from. Usually 0. When the products are only
+ * slightly heavier than the reactants (an electron pair beside a lead nucleus), it is the
+ * reactants' rest energy: 1 MeV cannot be seen on an axis that starts 194 GeV below it.
+ */
+export const plotEnergyOrigin = (r: Reaction): number => {
+  const initialMass = r.beam.mass + r.target.mass;
+  const gain = finalMass(r) - initialMass;
+  return gain > 0 && gain < THRESHOLDS.SMALL_MASS_CHANGE_FRACTION * finalMass(r) ? initialMass : 0;
+};
+
 /** Whether the reaction proceeds at this √s. A tiny tolerance absorbs roundoff exactly at threshold. */
 export const verdictFor = (r: Reaction, sqrtS: number): Verdict => {
   if (isForbidden(r)) {
     return Verdict.FORBIDDEN;
   }
-  return sqrtS >= finalMass(r) * (1 - 1e-12) ? Verdict.ALLOWED : Verdict.BELOW_THRESHOLD;
+  return sqrtS >= finalMass(r) * (1 - THRESHOLDS.RELATIVE_TOLERANCE) ? Verdict.ALLOWED : Verdict.BELOW_THRESHOLD;
 };
 
 /**
@@ -167,7 +197,7 @@ export const verdictFor = (r: Reaction, sqrtS: number): Verdict => {
 export const symmetricFinalState = (masses: readonly number[], sqrtS: number, orientation = 0): FourMomentum[] => {
   const n = masses.length;
   const sumMass = masses.reduce((s, m) => s + m, 0);
-  if (n < 2 || sqrtS < sumMass * (1 - 1e-12)) {
+  if (n < 2 || sqrtS < sumMass * (1 - THRESHOLDS.RELATIVE_TOLERANCE)) {
     return [];
   }
   const energyAt = (p: number): number => masses.reduce((s, m) => s + energyOfMomentum(m, p), 0);
@@ -188,7 +218,11 @@ export const symmetricFinalState = (masses: readonly number[], sqrtS: number, or
   });
 };
 
-/** The final state of {@link symmetricFinalState} boosted from the CM frame into the lab. */
+/**
+ * The final state of {@link symmetricFinalState} boosted from the CM frame into the lab.
+ * √s comes from {@link availableEnergy}, the value the verdict uses: recomputing it as
+ * √(E² − p²) of the total loses enough digits at high energy to land below threshold.
+ */
 export const labFinalState = (
   r: Reaction,
   configuration: BeamConfiguration,
@@ -199,7 +233,7 @@ export const labFinalState = (
   const total = p1.plus(p2);
   const cmStates = symmetricFinalState(
     r.products.map((p) => p.mass),
-    total.mass,
+    availableEnergy(r, configuration, beamKineticEnergy),
     orientation,
   );
   const back: Vector2 = total.velocity.negated();

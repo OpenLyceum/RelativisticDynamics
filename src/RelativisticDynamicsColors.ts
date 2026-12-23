@@ -90,7 +90,7 @@ const RelativisticDynamicsColors = {
 
   newtonianColorProperty: new ProfileColorProperty(RelativisticDynamicsNamespace, "newtonian", {
     default: "#ffb74d",
-    projector: "#e65100",
+    projector: "#bf4400",
   }),
 
   // ── Light (yellow) ────────────────────────────────────────────────────────────
@@ -99,6 +99,12 @@ const RelativisticDynamicsColors = {
   lightColorProperty: new ProfileColorProperty(RelativisticDynamicsNamespace, "light", {
     default: "#ffee58",
     projector: "#f9a825",
+  }),
+
+  /** Text about light. The projector yellow is too faint on white for small text, so it is darker here. */
+  lightTextColorProperty: new ProfileColorProperty(RelativisticDynamicsNamespace, "lightText", {
+    default: "#ffee58",
+    projector: "#8a5a00",
   }),
 
   // ── Invariants (violet) ───────────────────────────────────────────────────────

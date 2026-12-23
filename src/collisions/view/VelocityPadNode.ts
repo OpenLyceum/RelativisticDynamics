@@ -9,19 +9,25 @@
  */
 
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
-import { roundSymmetric, Vector2 as V2, type Vector2, type Vector2Property } from "scenerystack/dot";
+import { Vector2 as V2, type Vector2, type Vector2Property } from "scenerystack/dot";
 import { ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
 import { Circle, InteractiveHighlighting, Line, Node, RichDragListener, Text, type TPaint } from "scenerystack/scenery";
+import { AccessibleDraggableOptions } from "scenerystack/scenery-phet";
 import { formatSignificant } from "../../common/view/chartUtils.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import RelativisticDynamicsColors from "../../RelativisticDynamicsColors.js";
 import { COLLISIONS, COLLISIONS_VIEW, FONTS } from "../../RelativisticDynamicsConstants.js";
+
+import { snapVelocityToGrid } from "../model/collisionGeometry.js";
+import { directionDegrees } from "./directionDegrees.js";
 
 /** Radius of the c circle, px. */
 const RADIUS: number = COLLISIONS_VIEW.PAD_RADIUS;
 const HANDLE_RADIUS: number = COLLISIONS_VIEW.PAD_HANDLE_RADIUS;
 /** Keyboard step, as a fraction of c. */
 const KEYBOARD_STEP: number = COLLISIONS_VIEW.PAD_KEYBOARD_STEP;
+/** Keyboard step with Shift held, which is also the grid that keyboard steps land on. */
+const FINE_KEYBOARD_STEP: number = KEYBOARD_STEP / COLLISIONS_VIEW.PAD_FINE_STEP_DIVISOR;
 
 class Handle extends InteractiveHighlighting(Circle) {}
 
@@ -57,19 +63,17 @@ export class VelocityPadNode extends Node {
     });
     const cLabel = new Text("c", {
       font: FONTS.TICK_LABEL,
-      fill: RelativisticDynamicsColors.lightColorProperty,
+      fill: RelativisticDynamicsColors.lightTextColorProperty,
       left: RADIUS * COLLISIONS_VIEW.PAD_C_LABEL_LEFT_FACTOR + 2,
       bottom: -RADIUS * COLLISIONS_VIEW.PAD_C_LABEL_BOTTOM_FACTOR - 2,
     });
     const spoke = new Line(0, 0, 0, 0, { stroke: fill, lineWidth: COLLISIONS_VIEW.PAD_SPOKE_LINE_WIDTH });
 
     const handle = new Handle(HANDLE_RADIUS, {
+      ...AccessibleDraggableOptions,
       fill,
       stroke: RelativisticDynamicsColors.backgroundColorProperty,
       cursor: "pointer",
-      tagName: "div",
-      focusable: true,
-      ariaRole: "application",
       accessibleName,
       accessibleHelpText: a11y.velocityHelpStringProperty,
     });
@@ -90,6 +94,13 @@ export class VelocityPadNode extends Node {
       top: RADIUS + COLLISIONS_VIEW.PAD_VALUE_TOP_GAP,
     });
 
+    // The strings change length with the velocity and the language.
+    for (const text of [title, valueText]) {
+      text.boundsProperty.lazyLink(() => {
+        text.centerX = 0;
+      });
+    }
+
     this.children = [lightCircle, maxCircle, axes, cLabel, spoke, handle, title, valueText];
 
     // Model (velocity, y up) to pad coordinates (pixels, y down).
@@ -103,11 +114,12 @@ export class VelocityPadNode extends Node {
         mapPosition: clampToDisk,
         keyboardDragListenerOptions: {
           dragDelta: KEYBOARD_STEP * RADIUS,
-          shiftDragDelta: (KEYBOARD_STEP * RADIUS) / COLLISIONS_VIEW.PAD_FINE_STEP_DIVISOR,
+          shiftDragDelta: FINE_KEYBOARD_STEP * RADIUS,
+          mapPosition: (v) => snapVelocityToGrid(v, FINE_KEYBOARD_STEP, COLLISIONS.MAX_SPEED),
         },
         end: (event) => {
           // A pointer can't land exactly on the origin, so a release near it means "at rest".
-          // Keyboard steps reach zero exactly and need small fine steps away from it, so they don't snap.
+          // Keyboard steps land on a grid that includes zero and need small fine steps away from it, so they don't snap.
           if (event && !event.isFromPDOM() && velocityProperty.value.magnitude < COLLISIONS_VIEW.PAD_SNAP_SPEED) {
             velocityProperty.value = V2.ZERO;
           }
@@ -131,9 +143,9 @@ export class VelocityPadNode extends Node {
         const view = transform.modelToViewPosition(velocity);
         handle.center = view;
         spoke.setLine(0, 0, view.x, view.y);
-        const speed = formatSignificant(velocity.magnitude, COLLISIONS_VIEW.PAD_SPEED_DIGITS);
-        const angle =
-          velocity.magnitude < 1e-6 ? 0 : roundSymmetric((Math.atan2(velocity.y, velocity.x) * 180) / Math.PI);
+        const atRest = velocity.magnitude < COLLISIONS_VIEW.REST_SPEED_TOLERANCE;
+        const speed = formatSignificant(atRest ? 0 : velocity.magnitude, COLLISIONS_VIEW.PAD_SPEED_DIGITS);
+        const angle = directionDegrees(velocity);
         valueText.string = StringUtils.fillIn(valuePattern, {
           speed: StringUtils.fillIn(speedPattern, { value: speed }),
           angle,

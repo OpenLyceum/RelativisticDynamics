@@ -31,7 +31,10 @@ export class EnergyMomentumScreenSummaryContent extends ScreenSummaryContent {
       custom: particles.customStringProperty,
     };
 
-    const currentDetailsProperty = new DerivedProperty(
+    const directions = a11y.directions;
+
+    // More dependencies than DerivedProperty's typed form allows, so derive from `.value`s.
+    const currentDetailsProperty = DerivedProperty.deriveAny(
       [
         model.particleProperty,
         model.labStateProperty,
@@ -40,49 +43,39 @@ export class EnergyMomentumScreenSummaryContent extends ScreenSummaryContent {
         model.frameBetaProperty,
         a11y.currentDetailsPatternStringProperty,
         a11y.frameDetailsPatternStringProperty,
-        particles.electronStringProperty,
-        particles.muonStringProperty,
-        particles.pionStringProperty,
-        particles.protonStringProperty,
-        particles.photonStringProperty,
-        particles.customStringProperty,
+        directions.sameAsParticleStringProperty,
+        directions.oppositeToParticleStringProperty,
         common.speedValuePatternStringProperty,
         common.sentencesPatternStringProperty,
+        ...Object.values(names),
       ],
-      (
-        particle,
-        lab,
-        frame,
-        frameMomentum,
-        frameBeta,
-        pattern,
-        framePattern,
-        _electron,
-        _muon,
-        _pion,
-        _proton,
-        _photon,
-        _custom,
-        speedPattern,
-        sentencesPattern,
-      ) => {
-        const labText = StringUtils.fillIn(pattern, {
-          particle: names[particle].value,
+      () => {
+        const lab = model.labStateProperty.value;
+        const frameBeta = model.frameBetaProperty.value;
+        const speedText = (beta: number): string =>
+          StringUtils.fillIn(common.speedValuePatternStringProperty.value, { value: formatBeta(beta) });
+        const labText = StringUtils.fillIn(a11y.currentDetailsPatternStringProperty.value, {
+          particle: names[model.particleProperty.value].value,
           momentum: formatEnergy(lab.momentum, ENERGY_MOMENTUM_VIEW.SUMMARY_MOMENTUM_DIGITS, "/c"),
           kinetic: formatEnergy(lab.kineticEnergy, ENERGY_MOMENTUM_VIEW.SUMMARY_KINETIC_DIGITS),
           energy: formatEnergy(lab.energy, ENERGY_MOMENTUM_VIEW.SUMMARY_ENERGY_DIGITS),
-          speed: StringUtils.fillIn(speedPattern, { value: formatBeta(lab.beta) }),
+          speed: speedText(lab.beta),
           mass: formatEnergy(lab.mass, ENERGY_MOMENTUM_VIEW.SUMMARY_MASS_DIGITS, "/c²"),
         });
         if (frameBeta === 0) {
           return labText;
         }
-        const frameText = StringUtils.fillIn(framePattern, {
-          frameSpeed: StringUtils.fillIn(speedPattern, { value: formatBeta(Math.abs(frameBeta)) }),
-          energy: formatEnergy(frame.energy, ENERGY_MOMENTUM_VIEW.SUMMARY_ENERGY_DIGITS),
-          momentum: formatEnergy(frameMomentum.px, ENERGY_MOMENTUM_VIEW.SUMMARY_PX_DIGITS, "/c"),
+        const frameText = StringUtils.fillIn(a11y.frameDetailsPatternStringProperty.value, {
+          frameSpeed: speedText(Math.abs(frameBeta)),
+          // In words: screen readers often skip a minus sign.
+          direction: (frameBeta > 0
+            ? directions.sameAsParticleStringProperty
+            : directions.oppositeToParticleStringProperty
+          ).value,
+          energy: formatEnergy(model.frameStateProperty.value.energy, ENERGY_MOMENTUM_VIEW.SUMMARY_ENERGY_DIGITS),
+          momentum: formatEnergy(model.frameMomentumProperty.value.px, ENERGY_MOMENTUM_VIEW.SUMMARY_PX_DIGITS, "/c"),
         });
-        return StringUtils.fillIn(sentencesPattern, { first: labText, second: frameText });
+        return StringUtils.fillIn(common.sentencesPatternStringProperty.value, { first: labText, second: frameText });
       },
     );
 

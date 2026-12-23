@@ -177,19 +177,25 @@
     "forbidden": "Impossible à toute énergie",
     "forbiddenReason": "Un photon seul devrait avoir une quantité de mouvement nulle dans le réf. du CM",
     "meterTitle": "Énergie disponible pour créer des particules",
+    "meterTitleAboveRest": "Énergie disponible au-delà de l'énergie au repos initiale",
     "sqrtSLabel": "√s",
     "finalMassLabel": "Σm<sub>f</sub>c²",
+    "sqrtSAboveRestLabel": "√s − M<sub>i</sub>c²",
+    "finalMassAboveRestLabel": "Σm<sub>f</sub>c² − M<sub>i</sub>c²",
     "readouts": {
       "threshold": "Énergie cinétique de seuil",
       "beam": "Énergie cinétique du faisceau",
       "sqrtS": "Énergie disponible √s",
       "finalMass": "Énergie au repos des produits",
+      "surplus": "Énergie en surplus",
+      "shortfall": "Énergie manquante",
       "cmSpeed": "Vitesse du réf. du CM",
       "tiedUp": "Énergie cinétique du mouvement du CM"
     },
     "chartTitle": "Énergie disponible en fonction de l'énergie fournie",
     "chartXAxis": "Énergie cinétique fournie (MeV)",
     "chartYAxis": "√<i>s</i> (MeV)",
+    "chartYAxisAboveRest": "√<i>s</i> − <i>M</i><sub>i</sub><i>c</i>² (MeV)",
     "chartFixed": "cible fixe",
     "chartCollider": "collisionneur",
     "chartThreshold": "Σm<sub>f</sub>c²",
@@ -199,10 +205,13 @@
     "accelerate": {
       "screenSummary": {
         "playArea": "La zone de jeu montre une piste d'accélérateur de 20 mètres à trois couloirs : une impulsion lumineuse, la particule selon Newton et la particule selon la relativité. Les trois partent ensemble. En dessous, deux graphiques : la vitesse (ou la quantité de mouvement) en fonction du temps, et le carré de la vitesse en fonction de l'énergie cinétique, avec les mesures de Bertozzi (1964) sur des électrons.",
+        "playAreaWithoutNewton": "La zone de jeu montre une piste d'accélérateur de 20 mètres à deux couloirs : une impulsion lumineuse et la particule. Les deux partent ensemble. En dessous, deux graphiques : la vitesse (ou la quantité de mouvement) en fonction du temps, et le carré de la vitesse en fonction de l'énergie cinétique, avec les mesures de Bertozzi (1964) sur des électrons.",
         "controlArea": "Choisissez un électron ou un proton, réglez le champ accélérateur, choisissez ce que trace le graphique de gauche et affichez ou masquez les données de Bertozzi. Un bouton mène à l'exemple résolu du chapitre, un électron accéléré par 2 mégavolts. Lancez, mettez en pause, avancez pas à pas et recommencez avec les commandes de temps.",
-        "interactionHint": "Appuyez sur Lecture : la particule newtonienne dépasse l'impulsion lumineuse, la vraie particule jamais."
+        "interactionHint": "Appuyez sur Lecture : la particule newtonienne dépasse l'impulsion lumineuse, la vraie particule jamais.",
+        "interactionHintWithoutNewton": "Appuyez sur Lecture : la particule s'approche de la vitesse de l'impulsion lumineuse sans jamais l'atteindre."
       },
-      "currentDetailsPattern": "À {{time}} — {{particle}} : distance parcourue {{distance}}, énergie cinétique {{kinetic}}, vitesse {{speed}}. Selon Newton, sa vitesse serait {{newtonSpeed}}.",
+      "currentDetailsPattern": "À {{time}} — {{particle}} : distance parcourue {{distance}}, énergie cinétique {{kinetic}}, vitesse {{speed}}.",
+      "newtonDetailsPattern": "Selon Newton, sa vitesse serait {{newtonSpeed}}.",
       "currentDetailsAtStart": "{{particle}} : au repos au départ de la piste. Appuyez sur Lecture pour l'accélérer.",
       "controls": {
         "particle": "Particule",
@@ -231,7 +240,11 @@
         "interactionHint": "Poussez le curseur de vitesse vers son maximum : la quantité de mouvement et l'énergie croissent sans limite."
       },
       "currentDetailsPattern": "{{particle}} : quantité de mouvement {{momentum}}, énergie cinétique {{kinetic}}, énergie totale {{energy}}, vitesse {{speed}}. Masse invariante {{mass}}.",
-      "frameDetailsPattern": "Un observateur se déplaçant à {{frameSpeed}} mesure une énergie totale {{energy}} et une quantité de mouvement {{momentum}} ; la masse invariante est la même.",
+      "frameDetailsPattern": "Un observateur se déplaçant à {{frameSpeed}} {{direction}} mesure une énergie totale {{energy}} et une quantité de mouvement {{momentum}} ; la masse invariante est la même.",
+      "directions": {
+        "sameAsParticle": "dans le même sens que la particule",
+        "oppositeToParticle": "dans le sens opposé à la particule"
+      },
       "controls": {
         "particle": "Particule",
         "particleHelp": "Choisissez la particule dont l'énergie et la quantité de mouvement sont affichées.",
@@ -252,10 +265,19 @@
       "screenSummary": {
         "playArea": "La zone de jeu montre deux corps qui entrent en collision au centre d'une grille, vus depuis le référentiel choisi, avec des flèches de vitesse. À côté, des barres comparent les totaux avant et après la collision : la quantité de mouvement relativiste Σγmu selon x et y, l'énergie totale, l'énergie au repos et l'énergie cinétique, et en option la quantité de mouvement de Newton Σmu. Un diagramme met bout à bout les vecteurs γmu.",
         "controlArea": "Partez d'un exemple prédéfini, réglez la masse et la vitesse de chaque corps dans le labo, choisissez une collision élastique ou avec accrochage et l'angle de diffusion, et choisissez le référentiel d'observation : le labo, le centre de masse ou un référentiel se déplaçant à la vitesse choisie. Lancez, mettez en pause, avancez pas à pas et recommencez avec les commandes de temps.",
-        "interactionHint": "Choisissez la démonstration du chapitre, affichez Σmu de Newton et passez du labo au référentiel mobile : la quantité de mouvement de Newton selon y change lors de la collision, la relativiste jamais."
+        "interactionHint": "Choisissez la démonstration du chapitre, affichez Σmu de Newton et passez du labo au référentiel mobile : la quantité de mouvement de Newton selon y change lors de la collision, la relativiste jamais.",
+        "interactionHintWithoutNewton": "Préparez une collision frontale avec accrochage et comparez avant et après : l'énergie au repos augmente exactement de l'énergie cinétique perdue."
       },
-      "currentDetailsPattern": "Vu depuis : {{frame}}. Avant : Σγmu = ({{px}}, {{py}}), énergie totale {{energy}}. Après : Σγmu = ({{pxAfter}}, {{pyAfter}}), énergie totale {{energyAfter}}. Masse invariante {{sqrtS}}.",
+      "currentDetailsPattern": "{{mode}}, vue depuis : {{frame}}. {{body1}} {{body2}} Avant : Σγmu = ({{px}}, {{py}}), énergie totale {{energy}}, énergie au repos {{rest}}, énergie cinétique {{kinetic}}. Après : Σγmu = ({{pxAfter}}, {{pyAfter}}), énergie totale {{energyAfter}}, énergie au repos {{restAfter}}, énergie cinétique {{kineticAfter}}. Masse invariante {{sqrtS}}.",
+      "bodyMovingPattern": "{{body}} : masse {{mass}}, vitesse {{speed}} à {{angle}} degrés.",
+      "bodyAtRestPattern": "{{body}} : masse {{mass}}, au repos.",
+      "openingAnglePattern": "Les corps repartent avec un angle d'ouverture de {{angle}} degrés.",
+      "compositePattern": "Les corps s'accrochent en un seul corps de masse {{mass}}, alors que la somme des masses est {{sum}}.",
       "newtonDetailsPattern": "Σmu de Newton passe de ({{nx}}, {{ny}}) à ({{nxAfter}}, {{nyAfter}}).",
+      "modeNames": {
+        "elastic": "Collision élastique",
+        "inelastic": "Collision parfaitement inélastique"
+      },
       "frameNames": {
         "lab": "référentiel du labo",
         "centerOfMomentum": "référentiel du centre de masse",
@@ -303,6 +325,11 @@
         "belowThreshold": "Énergie insuffisante : la réaction ne peut pas avoir lieu.",
         "forbidden": "La réaction est impossible à toute énergie."
       },
+      "surplusPatterns": {
+        "over": "C'est {{surplus}} de plus que nécessaire.",
+        "exact": "C'est exactement ce qu'il faut.",
+        "short": "C'est {{surplus}} de moins que nécessaire."
+      },
       "controls": {
         "reaction": "Réaction",
         "reactionHelp": "Choisissez la réaction entre particules à étudier.",
@@ -310,6 +337,8 @@
         "configurationHelp": "Une cible fixe est au repos dans le labo ; dans un collisionneur, deux faisceaux se rencontrent de front avec des quantités de mouvement égales et opposées.",
         "beamEnergy": "Énergie cinétique du faisceau",
         "beamEnergyHelp": "Règle l'énergie cinétique du faisceau, de zéro à trois fois le seuil.",
+        "beamEnergyHelpZeroThreshold": "Règle l'énergie cinétique du faisceau, de zéro à 10 fois l'énergie au repos d'une particule du faisceau. Le seuil est nul : la réaction peut avoir lieu à toute énergie du faisceau.",
+        "beamEnergyHelpNoThreshold": "Règle l'énergie cinétique du faisceau, de zéro à 10 fois l'énergie au repos d'une particule du faisceau. Il n'y a pas de seuil : aucune énergie du faisceau ne rend la réaction possible.",
         "goToThreshold": "Aller au seuil",
         "goToThresholdHelp": "Règle le faisceau exactement à l'énergie de seuil."
       },

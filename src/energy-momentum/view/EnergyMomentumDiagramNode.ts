@@ -37,6 +37,12 @@ const VIEW_HEIGHT = VIEW_WIDTH / 2;
 const HYPERBOLA_SAMPLES: number = ENERGY_MOMENTUM_VIEW.HYPERBOLA_SAMPLES;
 const POINT_RADIUS: number = ENERGY_MOMENTUM_VIEW.POINT_RADIUS;
 
+/** The smallest zoom level that holds the coordinate (in units of S) farthest from the origin, with headroom. */
+export const diagramRangeFor = (largestCoordinate: number): number => {
+  const needed = ENERGY_MOMENTUM.DIAGRAM_ZOOM_HEADROOM * largestCoordinate;
+  return ZOOM_LEVELS.find((level) => level >= needed) ?? P_MAX;
+};
+
 export class EnergyMomentumDiagramNode extends Node {
   private readonly disposeDiagram: () => void;
 
@@ -83,7 +89,7 @@ export class EnergyMomentumDiagramNode extends Node {
     );
     const lightLabel = new Text(strings.lightLineStringProperty, {
       font: FONTS.TICK_LABEL,
-      fill: RelativisticDynamicsColors.lightColorProperty,
+      fill: RelativisticDynamicsColors.lightTextColorProperty,
       maxWidth: ENERGY_MOMENTUM_VIEW.LIGHT_LABEL_MAX_WIDTH,
     });
 
@@ -131,23 +137,15 @@ export class EnergyMomentumDiagramNode extends Node {
     });
     chart.overlayLayer.children = [lightLabel, framePoint, frameLabel, labPoint, labLabel];
 
-    const viewBoundsMin = new Vector2(0, 0);
-    const viewBoundsMax = new Vector2(VIEW_WIDTH, VIEW_HEIGHT);
-    /** A model point's view position, clamped to the frame (an off-chart point sits hollow on the edge). */
+    /** Puts a point and its label at a model position. The zoom levels keep every reachable point on the chart. */
     const place = (point: Circle, label: Text, p: number, e: number, labelAbove: boolean): void => {
       const view = new Vector2(transform.modelToViewX(p), transform.modelToViewY(e));
-      const clamped = new Vector2(
-        Math.max(viewBoundsMin.x, Math.min(viewBoundsMax.x, view.x)),
-        Math.max(viewBoundsMin.y, Math.min(viewBoundsMax.y, view.y)),
-      );
-      const inside = clamped.equals(view);
-      point.center = clamped;
-      point.lineWidth = inside ? 1 : ENERGY_MOMENTUM_VIEW.DROP_LINE_WIDTH;
-      label.centerX = Math.max(label.width / 2, Math.min(VIEW_WIDTH - label.width / 2, clamped.x));
+      point.center = view;
+      label.centerX = Math.max(label.width / 2, Math.min(VIEW_WIDTH - label.width / 2, view.x));
       if (labelAbove) {
-        label.bottom = clamped.y - POINT_RADIUS - 2;
+        label.bottom = view.y - POINT_RADIUS - 2;
       } else {
-        label.top = clamped.y + POINT_RADIUS + 2;
+        label.top = view.y + POINT_RADIUS + 2;
       }
     };
 
@@ -195,11 +193,8 @@ export class EnergyMomentumDiagramNode extends Node {
         const frameE = frame.energy / scale;
         const showFrame = frameBeta !== 0;
 
-        // Smallest zoom level that holds both points with a little headroom.
-        const needed =
-          ENERGY_MOMENTUM.DIAGRAM_ZOOM_HEADROOM *
-          Math.max(Math.abs(labP), labE, showFrame ? Math.max(Math.abs(frameP), frameE) : 0);
-        setZoom(ZOOM_LEVELS.find((level) => level >= needed) ?? P_MAX);
+        // E ≥ |pc|, so the energies are the largest coordinates.
+        setZoom(diagramRangeFor(Math.max(labE, showFrame ? frameE : 0)));
 
         place(labPoint, labLabel, labP, labE, false);
         dropLines.setDataSet([new Vector2(labP, 0), new Vector2(labP, labE), new Vector2(-currentRange, labE)]);

@@ -7,19 +7,24 @@
  * moving the centre of momentum: √s grows only like the square root of the beam
  * energy. The horizontal line is Σm_f c²; where each curve crosses it is that
  * configuration's threshold. This is the chapter's "wasted energy" figure, live.
+ *
+ * Two reactions need care with the vertical scale. Beside a heavy nucleus, energies are
+ * measured from the initial rest energy (see plotEnergyOrigin). For muon pairs on a fixed
+ * target, the collider line is hundreds of times taller than the fixed-target crossing and
+ * is left to run off the top.
  */
 
-import { DerivedProperty, Multilink } from "scenerystack/axon";
+import { DerivedProperty, Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { LinePlot } from "scenerystack/bamboo";
 import { Range, Vector2 } from "scenerystack/dot";
-import { Circle, Node, RichText, Text, VBox } from "scenerystack/scenery";
+import { Circle, Node, RichText, Text } from "scenerystack/scenery";
 import { sqrtSFixedTarget } from "../../common/model/kinematics.js";
 import { ChartFrameNode } from "../../common/view/ChartFrameNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import RelativisticDynamicsColors from "../../RelativisticDynamicsColors.js";
 import { FONTS, THRESHOLDS_VIEW } from "../../RelativisticDynamicsConstants.js";
 
-import { BeamConfiguration, suppliedKineticEnergy } from "../model/reactions.js";
+import { BeamConfiguration, finalMass, plotEnergyOrigin, suppliedKineticEnergy } from "../model/reactions.js";
 import type { ThresholdsModel } from "../model/ThresholdsModel.js";
 
 const WIDTH: number = THRESHOLDS_VIEW.CHART_WIDTH;
@@ -32,13 +37,26 @@ export class AvailableEnergyChartNode extends Node {
     super({ isDisposable: false });
     const strings = StringManager.getInstance().getThresholdsStrings();
 
+    const yAxisLabelProperty = new DerivedProperty(
+      [model.plotEnergyOriginProperty, strings.chartYAxisStringProperty, strings.chartYAxisAboveRestStringProperty],
+      (origin, absolute, aboveRest) => (origin > 0 ? aboveRest : absolute),
+    );
+    const thresholdLabelProperty = new DerivedProperty(
+      [
+        model.plotEnergyOriginProperty,
+        strings.chartThresholdStringProperty,
+        strings.finalMassAboveRestLabelStringProperty,
+      ],
+      (origin, absolute, aboveRest) => (origin > 0 ? aboveRest : absolute),
+    );
+
     const chart = new ChartFrameNode({
       viewWidth: WIDTH,
       viewHeight: HEIGHT,
       xRange: new Range(0, 1),
       yRange: new Range(0, 1),
       xAxisLabelProperty: strings.chartXAxisStringProperty,
-      yAxisLabelProperty: strings.chartYAxisStringProperty,
+      yAxisLabelProperty,
     });
     const transform = chart.chartTransform;
     const fixedCurve = new LinePlot(transform, [], {
@@ -59,7 +77,7 @@ export class AvailableEnergyChartNode extends Node {
       fill: RelativisticDynamicsColors.textColorProperty,
     });
     const label = (
-      textProperty: typeof strings.chartFixedStringProperty,
+      textProperty: TReadOnlyProperty<string>,
       fill: typeof RelativisticDynamicsColors.body1ColorProperty,
     ) =>
       new RichText(textProperty, {
@@ -69,10 +87,7 @@ export class AvailableEnergyChartNode extends Node {
       });
     const fixedLabel = label(strings.chartFixedStringProperty, RelativisticDynamicsColors.body2ColorProperty);
     const colliderLabel = label(strings.chartColliderStringProperty, RelativisticDynamicsColors.body1ColorProperty);
-    const thresholdLabel = label(
-      strings.chartThresholdStringProperty,
-      RelativisticDynamicsColors.invariantColorProperty,
-    );
+    const thresholdLabel = label(thresholdLabelProperty, RelativisticDynamicsColors.invariantColorProperty);
     chart.overlayLayer.children = [fixedLabel, colliderLabel, thresholdLabel, marker];
 
     // Supplied energy at the right edge: the current configuration's full slider range
@@ -82,15 +97,40 @@ export class AvailableEnergyChartNode extends Node {
       (reaction, configuration, beamRange) => suppliedKineticEnergy(reaction, configuration, beamRange),
     );
 
+    const updateMarker = (): void => {
+      const configuration = model.configurationProperty.value;
+      const supplied = suppliedKineticEnergy(
+        model.reactionProperty.value,
+        configuration,
+        model.beamKineticEnergyProperty.value,
+      );
+      const x = Math.min(transform.modelXRange.max, supplied);
+      marker.center = new Vector2(
+        transform.modelToViewX(x),
+        transform.modelToViewY(model.sqrtSProperty.value - model.plotEnergyOriginProperty.value),
+      );
+      marker.fill =
+        configuration === BeamConfiguration.FIXED_TARGET
+          ? RelativisticDynamicsColors.body2ColorProperty
+          : RelativisticDynamicsColors.body1ColorProperty;
+    };
+
     Multilink.multilink(
-      [model.reactionProperty, model.finalMassProperty, xMaxProperty],
-      (reaction, finalMass, xMax) => {
+      [model.reactionProperty, model.configurationProperty, xMaxProperty],
+      (reaction, configuration, xMax) => {
         const m1 = reaction.beam.mass;
         const m2 = reaction.target.mass;
-        const fixedAt = (k: number): number => sqrtSFixedTarget(m1, m1 + k, m2);
-        const colliderAt = (k: number): number => k + m1 + m2;
+        const origin = plotEnergyOrigin(reaction);
+        const needed = finalMass(reaction) - origin;
+        const fixedAt = (k: number): number => sqrtSFixedTarget(m1, m1 + k, m2) - origin;
+        const colliderAt = (k: number): number => k + m1 + m2 - origin;
         const showCollider = reaction.colliderAvailable;
-        const yMax = 1.15 * Math.max(finalMass, fixedAt(xMax), showCollider ? colliderAt(xMax) : 0);
+        const yWithoutCollider = Math.max(needed, fixedAt(xMax));
+        const colliderSetsScale =
+          showCollider &&
+          (configuration === BeamConfiguration.COLLIDER ||
+            colliderAt(xMax) < THRESHOLDS_VIEW.COLLIDER_CLIP_RATIO * yWithoutCollider);
+        const yMax = 1.15 * Math.max(yWithoutCollider, colliderSetsScale ? colliderAt(xMax) : 0);
         chart.setRanges(new Range(0, xMax), new Range(0, yMax));
 
         const fixed: Vector2[] = [];
@@ -103,51 +143,38 @@ export class AvailableEnergyChartNode extends Node {
           showCollider ? [new Vector2(0, colliderAt(0)), new Vector2(xMax, colliderAt(xMax))] : [],
         );
         colliderLabel.visible = showCollider;
-        thresholdLine.setDataSet(finalMass > 0 ? [new Vector2(0, finalMass), new Vector2(xMax, finalMass)] : []);
-        thresholdLabel.visible = finalMass > 0;
+        thresholdLine.setDataSet(needed > 0 ? [new Vector2(0, needed), new Vector2(xMax, needed)] : []);
+        thresholdLabel.visible = needed > 0;
 
         fixedLabel.right = WIDTH - THRESHOLDS_VIEW.FIXED_LABEL_RIGHT_INSET;
         fixedLabel.bottom = transform.modelToViewY(fixedAt(xMax)) - THRESHOLDS_VIEW.FIXED_LABEL_BOTTOM_GAP;
         // Below and to the right of the line, clear of the marker that rides on it.
+        const colliderEndX = Math.min(xMax, yMax - colliderAt(0));
         colliderLabel.left =
-          transform.modelToViewX(xMax * THRESHOLDS_VIEW.COLLIDER_LABEL_X_FACTOR) +
+          transform.modelToViewX(colliderEndX * THRESHOLDS_VIEW.COLLIDER_LABEL_X_FACTOR) +
           THRESHOLDS_VIEW.COLLIDER_LABEL_LEFT_GAP;
         colliderLabel.top = Math.max(
           THRESHOLDS_VIEW.COLLIDER_LABEL_TOP_MIN,
-          transform.modelToViewY(colliderAt(xMax * THRESHOLDS_VIEW.COLLIDER_LABEL_Y_FACTOR)) +
+          transform.modelToViewY(colliderAt(colliderEndX * THRESHOLDS_VIEW.COLLIDER_LABEL_Y_FACTOR)) +
             THRESHOLDS_VIEW.COLLIDER_LABEL_TOP_GAP,
         );
         thresholdLabel.left = THRESHOLDS_VIEW.CHART_LEFT_INSET;
-        thresholdLabel.bottom = transform.modelToViewY(finalMass) - 2;
+        thresholdLabel.bottom = transform.modelToViewY(needed) - 2;
+        updateMarker();
       },
     );
 
-    Multilink.multilink(
-      [model.reactionProperty, model.configurationProperty, model.beamKineticEnergyProperty, model.sqrtSProperty],
-      (reaction, configuration, k, sqrtS) => {
-        const supplied = suppliedKineticEnergy(reaction, configuration, k);
-        const x = Math.min(transform.modelXRange.max, supplied);
-        marker.center = new Vector2(transform.modelToViewX(x), transform.modelToViewY(sqrtS));
-        marker.fill =
-          configuration === BeamConfiguration.FIXED_TARGET
-            ? RelativisticDynamicsColors.body2ColorProperty
-            : RelativisticDynamicsColors.body1ColorProperty;
-      },
-    );
+    Multilink.multilink([model.beamKineticEnergyProperty, model.sqrtSProperty], updateMarker);
 
-    this.children = [
-      new VBox({
-        align: "left",
-        spacing: THRESHOLDS_VIEW.CHART_CHILDREN_SPACING,
-        children: [
-          new Text(strings.chartTitleStringProperty, {
-            font: FONTS.CHART_TITLE,
-            fill: RelativisticDynamicsColors.textColorProperty,
-            maxWidth: WIDTH + THRESHOLDS_VIEW.CHART_TITLE_WIDTH_PAD,
-          }),
-          chart,
-        ],
-      }),
-    ];
+    // The plotting area's left edge is this node's x = 0, so the chart stays put when its tick
+    // labels get wider or narrower.
+    const title = new Text(strings.chartTitleStringProperty, {
+      font: FONTS.CHART_TITLE,
+      fill: RelativisticDynamicsColors.textColorProperty,
+      maxWidth: WIDTH + THRESHOLDS_VIEW.CHART_TITLE_WIDTH_PAD,
+      left: -THRESHOLDS_VIEW.CHART_TITLE_OVERHANG,
+      bottom: -THRESHOLDS_VIEW.CHART_CHILDREN_SPACING,
+    });
+    this.children = [title, chart];
   }
 }

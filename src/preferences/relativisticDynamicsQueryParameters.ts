@@ -13,8 +13,9 @@ import RelativisticDynamicsNamespace from "../RelativisticDynamicsNamespace.js";
 const relativisticDynamicsQueryParameters = QueryStringMachine.getAll({
   /**
    * Start with Newton's predictions hidden: the ghost particle and Newtonian curves on
-   * the Accelerate screen and the ½mu² bar on the Energy–Momentum screen. Useful once a
-   * class has seen the comparison and wants the relativistic picture alone.
+   * the Accelerate screen, the ½mu² bar on the Energy–Momentum screen, and Σmu and the 90°
+   * opening angle on the Collisions screen. Useful once a class has seen the comparison and
+   * wants the relativistic picture alone.
    */
   hideNewton: {
     type: "flag",

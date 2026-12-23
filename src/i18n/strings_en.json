@@ -177,19 +177,25 @@
     "forbidden": "Impossible at any energy",
     "forbiddenReason": "One photon would need zero momentum in the CM frame",
     "meterTitle": "Energy available to make particles",
+    "meterTitleAboveRest": "Energy available above the initial rest energy",
     "sqrtSLabel": "√s",
     "finalMassLabel": "Σm<sub>f</sub>c²",
+    "sqrtSAboveRestLabel": "√s − M<sub>i</sub>c²",
+    "finalMassAboveRestLabel": "Σm<sub>f</sub>c² − M<sub>i</sub>c²",
     "readouts": {
       "threshold": "Threshold kinetic energy",
       "beam": "Beam kinetic energy",
       "sqrtS": "Available energy √s",
       "finalMass": "Rest energy of products",
+      "surplus": "Energy to spare",
+      "shortfall": "Energy missing",
       "cmSpeed": "Speed of CM frame",
       "tiedUp": "Kinetic energy of the CM motion"
     },
     "chartTitle": "Available energy against energy supplied",
     "chartXAxis": "Kinetic energy supplied (MeV)",
     "chartYAxis": "√<i>s</i> (MeV)",
+    "chartYAxisAboveRest": "√<i>s</i> − <i>M</i><sub>i</sub><i>c</i>² (MeV)",
     "chartFixed": "fixed target",
     "chartCollider": "collider",
     "chartThreshold": "Σm<sub>f</sub>c²",
@@ -199,10 +205,13 @@
     "accelerate": {
       "screenSummary": {
         "playArea": "The play area shows a 20-metre accelerator track with three lanes: a light pulse, the particle as Newton predicts it, and the particle as relativity predicts it. All three start together. Below are two charts: speed (or momentum) against time, and speed squared against kinetic energy, with Bertozzi's 1964 measurements on electrons.",
+        "playAreaWithoutNewton": "The play area shows a 20-metre accelerator track with two lanes: a light pulse and the particle. Both start together. Below are two charts: speed (or momentum) against time, and speed squared against kinetic energy, with Bertozzi's 1964 measurements on electrons.",
         "controlArea": "Choose an electron or a proton, set the accelerating field, choose what the left chart plots, and show or hide Bertozzi's data. A button jumps to the chapter's worked example, an electron accelerated through 2 megavolts. Play, pause, step and restart the run with the time controls.",
-        "interactionHint": "Press Play and watch the Newtonian particle overtake the light pulse while the real particle never does."
+        "interactionHint": "Press Play and watch the Newtonian particle overtake the light pulse while the real particle never does.",
+        "interactionHintWithoutNewton": "Press Play and watch the particle approach the speed of the light pulse without ever reaching it."
       },
-      "currentDetailsPattern": "At {{time}} — {{particle}}: travelled {{distance}}, kinetic energy {{kinetic}}, speed {{speed}}. Newton would give it speed {{newtonSpeed}}.",
+      "currentDetailsPattern": "At {{time}} — {{particle}}: travelled {{distance}}, kinetic energy {{kinetic}}, speed {{speed}}.",
+      "newtonDetailsPattern": "Newton would give it speed {{newtonSpeed}}.",
       "currentDetailsAtStart": "{{particle}}: at rest at the start of the track. Press Play to accelerate it.",
       "controls": {
         "particle": "Particle",
@@ -231,7 +240,11 @@
         "interactionHint": "Push the speed slider towards its maximum and watch the momentum and energy grow without limit."
       },
       "currentDetailsPattern": "{{particle}} with momentum {{momentum}}, kinetic energy {{kinetic}}, total energy {{energy}}, moving at {{speed}}. Invariant mass {{mass}}.",
-      "frameDetailsPattern": "An observer moving at {{frameSpeed}} measures total energy {{energy}} and momentum {{momentum}}; the invariant mass is the same.",
+      "frameDetailsPattern": "An observer moving at {{frameSpeed}} {{direction}} measures total energy {{energy}} and momentum {{momentum}}; the invariant mass is the same.",
+      "directions": {
+        "sameAsParticle": "in the same direction as the particle",
+        "oppositeToParticle": "in the opposite direction to the particle"
+      },
       "controls": {
         "particle": "Particle",
         "particleHelp": "Choose the particle whose energy and momentum are shown.",
@@ -252,10 +265,19 @@
       "screenSummary": {
         "playArea": "The play area shows two bodies colliding at the centre of a grid, viewed from the selected frame, with velocity arrows. Beside it, bars compare totals before and after the collision: relativistic momentum Σγmu in x and y, total energy, rest energy and kinetic energy, and optionally Newton's momentum Σmu. A momentum diagram adds the γmu vectors head to tail.",
         "controlArea": "Start from a preset, set each body's mass and lab velocity, choose an elastic or a sticking collision and the scattering angle, and choose the frame to view it from: the lab, the centre-of-momentum frame, or a frame moving at a chosen speed. Play, pause, step and restart the run with the time controls.",
-        "interactionHint": "Choose the chapter's derivation, show Newton's Σmu, and switch between the lab and the moving frame: Newton's y momentum changes in the collision, the relativistic one never does."
+        "interactionHint": "Choose the chapter's derivation, show Newton's Σmu, and switch between the lab and the moving frame: Newton's y momentum changes in the collision, the relativistic one never does.",
+        "interactionHintWithoutNewton": "Set up a head-on, sticking collision and compare before and after: rest energy grows by exactly the kinetic energy lost."
       },
-      "currentDetailsPattern": "Viewed from the {{frame}}. Before: Σγmu = ({{px}}, {{py}}), total energy {{energy}}. After: Σγmu = ({{pxAfter}}, {{pyAfter}}), total energy {{energyAfter}}. Invariant mass {{sqrtS}}.",
+      "currentDetailsPattern": "{{mode}}, viewed from the {{frame}}. {{body1}} {{body2}} Before: Σγmu = ({{px}}, {{py}}), total energy {{energy}}, rest energy {{rest}}, kinetic energy {{kinetic}}. After: Σγmu = ({{pxAfter}}, {{pyAfter}}), total energy {{energyAfter}}, rest energy {{restAfter}}, kinetic energy {{kineticAfter}}. Invariant mass {{sqrtS}}.",
+      "bodyMovingPattern": "{{body}}: mass {{mass}}, moving at {{speed}} at {{angle}} degrees.",
+      "bodyAtRestPattern": "{{body}}: mass {{mass}}, at rest.",
+      "openingAnglePattern": "The bodies leave with an opening angle of {{angle}} degrees.",
+      "compositePattern": "The bodies stick into one body of mass {{mass}}, from masses that add to {{sum}}.",
       "newtonDetailsPattern": "Newton's Σmu goes from ({{nx}}, {{ny}}) to ({{nxAfter}}, {{nyAfter}}).",
+      "modeNames": {
+        "elastic": "Elastic collision",
+        "inelastic": "Perfectly inelastic collision"
+      },
       "frameNames": {
         "lab": "lab frame",
         "centerOfMomentum": "centre-of-momentum frame",
@@ -303,6 +325,11 @@
         "belowThreshold": "Not enough energy: the reaction cannot happen.",
         "forbidden": "The reaction is impossible at any energy."
       },
+      "surplusPatterns": {
+        "over": "That is {{surplus}} more than they need.",
+        "exact": "That is exactly what they need.",
+        "short": "That is {{surplus}} less than they need."
+      },
       "controls": {
         "reaction": "Reaction",
         "reactionHelp": "Choose the particle reaction to study.",
@@ -310,6 +337,8 @@
         "configurationHelp": "A fixed target sits at rest in the lab; in a collider two beams meet head-on with equal and opposite momenta.",
         "beamEnergy": "Beam kinetic energy",
         "beamEnergyHelp": "Sets the kinetic energy of the beam, from zero to three times the threshold.",
+        "beamEnergyHelpZeroThreshold": "Sets the kinetic energy of the beam, from zero to 10 times the rest energy of a beam particle. The threshold is zero: the reaction can happen at any beam energy.",
+        "beamEnergyHelpNoThreshold": "Sets the kinetic energy of the beam, from zero to 10 times the rest energy of a beam particle. There is no threshold: no beam energy makes the reaction possible.",
         "goToThreshold": "Go to threshold",
         "goToThresholdHelp": "Sets the beam exactly to the threshold energy."
       },

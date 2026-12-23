@@ -12,9 +12,9 @@ import relativisticDynamicsQueryParameters from "./relativisticDynamicsQueryPara
 
 export class RelativisticDynamicsPreferencesModel {
   /**
-   * Whether Newton's predictions are drawn beside relativity's on the Accelerate and
-   * Energy–Momentum screens. (The Collisions screen has its own Σmu toggle, because
-   * there the comparison is the lesson rather than a backdrop.)
+   * Whether Newton's predictions are drawn beside relativity's on the Accelerate,
+   * Energy–Momentum and Collisions screens. (The Collisions screen also has its own Σmu
+   * checkbox, which this preference hides when it is off.)
    */
   public readonly showNewtonProperty: BooleanProperty;
 

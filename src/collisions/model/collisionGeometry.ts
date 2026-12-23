@@ -19,7 +19,7 @@
  * matter for the physics the screen shows.
  */
 
-import { Vector2 } from "scenerystack/dot";
+import { roundSymmetric, Vector2 } from "scenerystack/dot";
 import {
   elasticCollision,
   FourMomentum,
@@ -112,6 +112,38 @@ export const totalsOf = (bodies: readonly Body[]): Totals => {
 
 /** A body's position at time t in the frame its velocity is given in (the collision is at the origin). */
 export const positionAt = (body: Body, time: number): Vector2 => body.velocity.timesScalar(time);
+
+/**
+ * How long before the collision (at most `longest`) every incoming body is inside the box
+ * |x| ≤ halfWidth, |y| ≤ halfHeight centred on it.
+ */
+export const approachDuration = (
+  incoming: readonly Body[],
+  halfWidth: number,
+  halfHeight: number,
+  longest: number,
+): number =>
+  incoming.reduce(
+    (t, { velocity }) => Math.min(t, halfWidth / Math.abs(velocity.x), halfHeight / Math.abs(velocity.y)),
+    longest,
+  );
+
+/**
+ * The velocity on a square grid nearest to the given one, with its speed no more than
+ * maxSpeed. Keyboard steps land on this grid, so stepping away and back returns exactly
+ * to the start, and in particular exactly to rest.
+ */
+export const snapVelocityToGrid = (velocity: Vector2, grid: number, maxSpeed: number): Vector2 => {
+  const limited = velocity.magnitude > maxSpeed ? velocity.withMagnitude(maxSpeed) : velocity;
+  const roundoff = 1e-6;
+  // Adding 0 turns −0 into 0.
+  const onGrid = (round: (steps: number) => number): Vector2 =>
+    new Vector2(round(limited.x / grid) * grid + 0, round(limited.y / grid) * grid + 0);
+  const nearest = onGrid(roundSymmetric);
+  return nearest.magnitude <= maxSpeed + roundoff * grid
+    ? nearest
+    : onGrid((steps) => Math.trunc(steps + Math.sign(steps) * roundoff));
+};
 
 /** Angle between the two outgoing velocities (radians), or null if there are not two moving bodies. */
 export const openingAngle = (outgoing: readonly Body[]): number | null => {

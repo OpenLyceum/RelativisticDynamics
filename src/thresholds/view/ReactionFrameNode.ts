@@ -139,9 +139,11 @@ export class ReactionFrameNode extends Node {
       sectionLabel(strings.beforeStringProperty, BEFORE_Y),
       sectionLabel(strings.afterStringProperty, AFTER_Y),
       divider,
-      ...spriteNodes(beam),
-      ...spriteNodes(target),
-      ...products.flatMap(spriteNodes),
+      // Clipped, so a fast particle's arrow stops at the edge of its frame.
+      new Node({
+        clipArea: background.getShape(),
+        children: [beam, target, ...products].flatMap(spriteNodes),
+      }),
       message,
     ];
 
@@ -165,10 +167,11 @@ export class ReactionFrameNode extends Node {
             ? THRESHOLDS_VIEW.REACTANT_DISK_RADIUS
             : 8;
       // Photons are always drawn in the colour of light.
-      const fill = particle.mass === 0 ? RelativisticDynamicsColors.lightColorProperty : sprite.baseFill;
+      const isPhoton = particle.mass === 0;
+      const fill = isPhoton ? RelativisticDynamicsColors.lightColorProperty : sprite.baseFill;
       sprite.disk.fill = fill;
       sprite.arrow.fill = fill;
-      sprite.label.fill = fill;
+      sprite.label.fill = isPhoton ? RelativisticDynamicsColors.lightTextColorProperty : fill;
       sprite.disk.center = position;
       sprite.label.string = particle.symbol;
       // Beside the disk rather than above it, where a vertical arrow would run through it.

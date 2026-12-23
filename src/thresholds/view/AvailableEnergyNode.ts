@@ -5,8 +5,11 @@
  * frame) against a marker at Σm_f c² (the rest energy the products need). Green
  * once the bar reaches the marker, red short of it. Below it, the readouts that
  * explain the threshold: the threshold itself, the beam energy, √s, Σm_f, the
- * speed of the CM frame, and how much of the lab energy is tied up in moving the
+ * difference between them, the speed of the CM frame, and how much of the lab energy is tied up in moving the
  * CM frame and so cannot make particles.
+ *
+ * When the products are barely heavier than the reactants, the bar and marker are
+ * measured from the reactants' rest energy (see plotEnergyOrigin), and say so.
  */
 
 import { DerivedProperty, Multilink } from "scenerystack/axon";
@@ -32,7 +35,11 @@ export class AvailableEnergyNode extends Node {
     const strings = StringManager.getInstance().getThresholdsStrings();
     const common = StringManager.getInstance().getCommonStrings();
 
-    const title = new Text(strings.meterTitleStringProperty, {
+    const titleProperty = new DerivedProperty(
+      [model.plotEnergyOriginProperty, strings.meterTitleStringProperty, strings.meterTitleAboveRestStringProperty],
+      (origin, absolute, aboveRest) => (origin > 0 ? aboveRest : absolute),
+    );
+    const title = new Text(titleProperty, {
       font: FONTS.CHART_TITLE,
       fill: RelativisticDynamicsColors.textColorProperty,
       maxWidth: METER_WIDTH,
@@ -75,10 +82,17 @@ export class AvailableEnergyNode extends Node {
       cmSpeed: new DerivedProperty([model.cmVelocityProperty, common.speedValuePatternStringProperty], (v, pattern) =>
         StringUtils.fillIn(pattern, { value: formatBeta(v.magnitude) }),
       ),
-      tiedUp: new DerivedProperty([model.initialStateProperty, model.sqrtSProperty], ([p1, p2], sqrtS) =>
-        formatEnergy(Math.max(0, p1.energy + p2.energy - sqrtS), THRESHOLDS_VIEW.METER_VALUE_DIGITS),
+      surplus: new DerivedProperty([model.surplusProperty, model.verdictProperty], (v, verdict) =>
+        verdict === Verdict.FORBIDDEN ? "—" : formatEnergy(Math.abs(v), THRESHOLDS_VIEW.METER_VALUE_DIGITS),
+      ),
+      tiedUp: new DerivedProperty([model.cmMotionEnergyProperty], (v) =>
+        formatEnergy(v, THRESHOLDS_VIEW.METER_VALUE_DIGITS),
       ),
     };
+    const surplusLabelProperty = new DerivedProperty(
+      [model.verdictProperty, r.surplusStringProperty, r.shortfallStringProperty],
+      (verdict, surplus, shortfall) => (verdict === Verdict.BELOW_THRESHOLD ? shortfall : surplus),
+    );
     const readouts = new VBox({
       align: "left",
       spacing: THRESHOLDS_VIEW.METER_READOUTS_SPACING,
@@ -105,6 +119,12 @@ export class AvailableEnergyNode extends Node {
           r.finalMassStringProperty,
           values.finalMass,
           RelativisticDynamicsColors.invariantColorProperty,
+          READOUT_WIDTH,
+        ),
+        createReadoutRow(
+          surplusLabelProperty,
+          values.surplus,
+          RelativisticDynamicsColors.textColorProperty,
           READOUT_WIDTH,
         ),
         createReadoutRow(
@@ -135,27 +155,43 @@ export class AvailableEnergyNode extends Node {
         model.sqrtSProperty,
         model.finalMassProperty,
         model.verdictProperty,
+        model.plotEnergyOriginProperty,
         strings.sqrtSLabelStringProperty,
         strings.finalMassLabelStringProperty,
+        strings.sqrtSAboveRestLabelStringProperty,
+        strings.finalMassAboveRestLabelStringProperty,
         common.labelValuePatternStringProperty,
       ],
-      (sqrtS, finalMass, verdict, sqrtSName, finalMassName, labelValuePattern) => {
-        const scale = METER_WIDTH / (1.15 * Math.max(sqrtS, finalMass, 1e-9));
-        bar.setRectWidth(sqrtS * scale);
+      (
+        sqrtS,
+        finalMass,
+        verdict,
+        origin,
+        sqrtSName,
+        finalMassName,
+        sqrtSAboveRestName,
+        finalMassAboveRestName,
+        labelValuePattern,
+      ) => {
+        // While a reaction is changing, √s and the origin can briefly belong to different reactions.
+        const available = Math.max(0, sqrtS - origin);
+        const needed = Math.max(0, finalMass - origin);
+        const scale = METER_WIDTH / (1.15 * Math.max(available, needed, 1e-9));
+        bar.setRectWidth(available * scale);
         bar.fill =
           verdict === Verdict.ALLOWED
             ? RelativisticDynamicsColors.allowedColorProperty
             : RelativisticDynamicsColors.forbiddenColorProperty;
-        marker.x = finalMass * scale;
+        marker.x = needed * scale;
         sqrtSLabel.string = StringUtils.fillIn(labelValuePattern, {
-          label: sqrtSName,
-          value: formatEnergy(sqrtS, THRESHOLDS_VIEW.SQRT_S_LABEL_DIGITS),
+          label: origin > 0 ? sqrtSAboveRestName : sqrtSName,
+          value: formatEnergy(available, THRESHOLDS_VIEW.SQRT_S_LABEL_DIGITS),
         });
         sqrtSLabel.left = THRESHOLDS_VIEW.METER_LEFT_INSET;
         sqrtSLabel.top = METER_HEIGHT + THRESHOLDS_VIEW.SQRT_S_LABEL_TOP_GAP;
         markerLabel.string = StringUtils.fillIn(labelValuePattern, {
-          label: finalMassName,
-          value: formatEnergy(finalMass, THRESHOLDS_VIEW.MARKER_LABEL_DIGITS),
+          label: origin > 0 ? finalMassAboveRestName : finalMassName,
+          value: formatEnergy(needed, THRESHOLDS_VIEW.MARKER_LABEL_DIGITS),
         });
         markerLabel.centerX = Math.min(METER_WIDTH - markerLabel.width / 2, Math.max(markerLabel.width / 2, marker.x));
         markerLabel.bottom = THRESHOLDS_VIEW.MARKER_LABEL_BOTTOM;

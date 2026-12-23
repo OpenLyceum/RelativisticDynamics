@@ -18,8 +18,8 @@
     },
     "particles": {
       "electron": "Electrón",
-      "muon": "Muon",
-      "pion": "Pion (π⁺)",
+      "muon": "Muón",
+      "pion": "Pión (π⁺)",
       "proton": "Protón",
       "antiproton": "Antiprotón",
       "photon": "Fotón",
@@ -177,19 +177,25 @@
     "forbidden": "Imposible a cualquier energía",
     "forbiddenReason": "Un solo fotón necesitaría momento nulo en el sistema CM",
     "meterTitle": "Energía disponible para crear partículas",
+    "meterTitleAboveRest": "Energía disponible sobre la energía en reposo inicial",
     "sqrtSLabel": "√s",
     "finalMassLabel": "Σm<sub>f</sub>c²",
+    "sqrtSAboveRestLabel": "√s − M<sub>i</sub>c²",
+    "finalMassAboveRestLabel": "Σm<sub>f</sub>c² − M<sub>i</sub>c²",
     "readouts": {
       "threshold": "Energía cinética umbral",
       "beam": "Energía cinética del haz",
       "sqrtS": "Energía disponible √s",
       "finalMass": "Energía en reposo de los productos",
+      "surplus": "Energía sobrante",
+      "shortfall": "Energía que falta",
       "cmSpeed": "Rapidez del sistema CM",
       "tiedUp": "Energía cinética del movimiento del CM"
     },
     "chartTitle": "Energía disponible en función de la energía aportada",
     "chartXAxis": "Energía cinética aportada (MeV)",
     "chartYAxis": "√<i>s</i> (MeV)",
+    "chartYAxisAboveRest": "√<i>s</i> − <i>M</i><sub>i</sub><i>c</i>² (MeV)",
     "chartFixed": "blanco fijo",
     "chartCollider": "colisionador",
     "chartThreshold": "Σm<sub>f</sub>c²",
@@ -199,10 +205,13 @@
     "accelerate": {
       "screenSummary": {
         "playArea": "El área de juego muestra una pista de acelerador de 20 metros con tres carriles: un pulso de luz, la partícula según Newton y la partícula según la relatividad. Los tres salen juntos. Debajo hay dos gráficas: la rapidez (o el momento) en función del tiempo, y la rapidez al cuadrado en función de la energía cinética, con las mediciones de Bertozzi (1964) con electrones.",
+        "playAreaWithoutNewton": "El área de juego muestra una pista de acelerador de 20 metros con dos carriles: un pulso de luz y la partícula. Los dos salen juntos. Debajo hay dos gráficas: la rapidez (o el momento) en función del tiempo, y la rapidez al cuadrado en función de la energía cinética, con las mediciones de Bertozzi (1964) con electrones.",
         "controlArea": "Elija un electrón o un protón, ajuste el campo acelerador, elija qué grafica la gráfica izquierda y muestre u oculte los datos de Bertozzi. Un botón lleva al ejemplo resuelto del capítulo, un electrón acelerado por 2 megavoltios. Inicie, pause, avance paso a paso y reinicie con los controles de tiempo.",
-        "interactionHint": "Pulse Reproducir: la partícula newtoniana adelanta al pulso de luz y la partícula real nunca lo hace."
+        "interactionHint": "Pulse Reproducir: la partícula newtoniana adelanta al pulso de luz y la partícula real nunca lo hace.",
+        "interactionHintWithoutNewton": "Pulse Reproducir: la partícula se acerca a la rapidez del pulso de luz sin alcanzarla nunca."
       },
-      "currentDetailsPattern": "A los {{time}} — {{particle}}: recorrido {{distance}}, energía cinética {{kinetic}}, rapidez {{speed}}. Según Newton, su rapidez sería {{newtonSpeed}}.",
+      "currentDetailsPattern": "A los {{time}} — {{particle}}: recorrido {{distance}}, energía cinética {{kinetic}}, rapidez {{speed}}.",
+      "newtonDetailsPattern": "Según Newton, su rapidez sería {{newtonSpeed}}.",
       "currentDetailsAtStart": "{{particle}}: en reposo al inicio de la pista. Pulse Reproducir para acelerarla.",
       "controls": {
         "particle": "Partícula",
@@ -231,7 +240,11 @@
         "interactionHint": "Lleve el deslizador de rapidez hacia su máximo: el momento y la energía crecen sin límite."
       },
       "currentDetailsPattern": "{{particle}}: momento {{momentum}}, energía cinética {{kinetic}}, energía total {{energy}}, rapidez {{speed}}. Masa invariante {{mass}}.",
-      "frameDetailsPattern": "Un observador que se mueve a {{frameSpeed}} mide energía total {{energy}} y momento {{momentum}}; la masa invariante es la misma.",
+      "frameDetailsPattern": "Un observador que se mueve a {{frameSpeed}} {{direction}} mide energía total {{energy}} y momento {{momentum}}; la masa invariante es la misma.",
+      "directions": {
+        "sameAsParticle": "en el mismo sentido que la partícula",
+        "oppositeToParticle": "en sentido opuesto a la partícula"
+      },
       "controls": {
         "particle": "Partícula",
         "particleHelp": "Elija la partícula cuya energía y momento se muestran.",
@@ -252,10 +265,19 @@
       "screenSummary": {
         "playArea": "El área de juego muestra dos cuerpos que chocan en el centro de una cuadrícula, vistos desde el sistema elegido, con flechas de velocidad. Al lado, unas barras comparan los totales antes y después del choque: el momento relativista Σγmu en x y en y, la energía total, la energía en reposo y la energía cinética, y opcionalmente el momento de Newton Σmu. Un diagrama coloca los vectores γmu uno tras otro.",
         "controlArea": "Empiece con un ejemplo, ajuste la masa y la velocidad de cada cuerpo en el laboratorio, elija un choque elástico o en que quedan unidos y el ángulo de dispersión, y elija el sistema desde el que se observa: el laboratorio, el centro de momento o un sistema que se mueve a la rapidez elegida. Inicie, pause, avance paso a paso y reinicie con los controles de tiempo.",
-        "interactionHint": "Elija la deducción del capítulo, muestre Σmu de Newton y pase del laboratorio al sistema en movimiento: el momento de Newton en y cambia en el choque, el relativista nunca."
+        "interactionHint": "Elija la deducción del capítulo, muestre Σmu de Newton y pase del laboratorio al sistema en movimiento: el momento de Newton en y cambia en el choque, el relativista nunca.",
+        "interactionHintWithoutNewton": "Prepare un choque frontal en que los cuerpos quedan unidos y compare antes y después: la energía en reposo aumenta exactamente en la energía cinética perdida."
       },
-      "currentDetailsPattern": "Visto desde: {{frame}}. Antes: Σγmu = ({{px}}, {{py}}), energía total {{energy}}. Después: Σγmu = ({{pxAfter}}, {{pyAfter}}), energía total {{energyAfter}}. Masa invariante {{sqrtS}}.",
+      "currentDetailsPattern": "{{mode}}, vista desde: {{frame}}. {{body1}} {{body2}} Antes: Σγmu = ({{px}}, {{py}}), energía total {{energy}}, energía en reposo {{rest}}, energía cinética {{kinetic}}. Después: Σγmu = ({{pxAfter}}, {{pyAfter}}), energía total {{energyAfter}}, energía en reposo {{restAfter}}, energía cinética {{kineticAfter}}. Masa invariante {{sqrtS}}.",
+      "bodyMovingPattern": "{{body}}: masa {{mass}}, se mueve a {{speed}} a {{angle}} grados.",
+      "bodyAtRestPattern": "{{body}}: masa {{mass}}, en reposo.",
+      "openingAnglePattern": "Los cuerpos salen con un ángulo de apertura de {{angle}} grados.",
+      "compositePattern": "Los cuerpos quedan unidos en uno solo de masa {{mass}}, aunque las masas suman {{sum}}.",
       "newtonDetailsPattern": "Σmu de Newton pasa de ({{nx}}, {{ny}}) a ({{nxAfter}}, {{nyAfter}}).",
+      "modeNames": {
+        "elastic": "Colisión elástica",
+        "inelastic": "Colisión perfectamente inelástica"
+      },
       "frameNames": {
         "lab": "sistema del laboratorio",
         "centerOfMomentum": "sistema del centro de momento",
@@ -303,6 +325,11 @@
         "belowThreshold": "Energía insuficiente: la reacción no puede ocurrir.",
         "forbidden": "La reacción es imposible a cualquier energía."
       },
+      "surplusPatterns": {
+        "over": "Eso es {{surplus}} más de lo necesario.",
+        "exact": "Eso es exactamente lo necesario.",
+        "short": "Eso es {{surplus}} menos de lo necesario."
+      },
       "controls": {
         "reaction": "Reacción",
         "reactionHelp": "Elija la reacción entre partículas que quiere estudiar.",
@@ -310,6 +337,8 @@
         "configurationHelp": "Un blanco fijo está en reposo en el laboratorio; en un colisionador, dos haces se encuentran de frente con momentos iguales y opuestos.",
         "beamEnergy": "Energía cinética del haz",
         "beamEnergyHelp": "Ajusta la energía cinética del haz, de cero a tres veces el umbral.",
+        "beamEnergyHelpZeroThreshold": "Ajusta la energía cinética del haz, de cero a 10 veces la energía en reposo de una partícula del haz. El umbral es cero: la reacción puede ocurrir a cualquier energía del haz.",
+        "beamEnergyHelpNoThreshold": "Ajusta la energía cinética del haz, de cero a 10 veces la energía en reposo de una partícula del haz. No hay umbral: ninguna energía del haz hace posible la reacción.",
         "goToThreshold": "Ir al umbral",
         "goToThresholdHelp": "Pone el haz exactamente a la energía umbral."
       },
