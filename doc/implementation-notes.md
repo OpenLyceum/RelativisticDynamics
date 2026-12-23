@@ -58,6 +58,10 @@ src/
 - **Updating a focused node's PDOM content drops focus.** The velocity pads first rewrote the
   handle's `accessibleParagraph` on every drag step; keyboard focus was lost after one arrow
   press. The value is now announced with `addAccessibleObjectResponse` when the drag ends.
+- **Keyboard steps leave roundoff.** Four steps of 0.05 right and four left end at 1.4 × 10⁻¹⁷, not 0.
+  The velocity pads snap every keyboard step to a 0.01 grid (`snapVelocityToGrid`), so "at rest" is exact.
+- **√(E² − p²) of a sum loses digits at high energy.** Take √s from `availableEnergy`, never from
+  the total four-momentum's `mass`, or a reaction exactly at threshold can come out below it.
 - **DerivedProperty takes at most 15 dependencies.** The Thresholds summary and title, which
   depend on every reaction name, use `DerivedProperty.deriveAny` and read `.value`s.
 - **`erasableSyntaxOnly`** forbids constructor parameter properties; declare fields explicitly.
@@ -82,5 +86,8 @@ report the physical value through `pdomCreateAriaValueText`.
 ## Testing
 
 - `npm test` — Vitest physics and regression suite (`tests/kinematics.test.ts`,
-  `tests/acceleration.test.ts`, `tests/collisions.test.ts`, `tests/reactions.test.ts`,
+  `tests/acceleration.test.ts`, `tests/energy-momentum.test.ts`, `tests/collisions.test.ts`,
+  `tests/reactions.test.ts`,
   `tests/memory-leak.test.ts`).
+- `npx playwright test tests/browser` — velocity pads by keyboard, accessible names and the live
+  screen summaries, in Chromium.

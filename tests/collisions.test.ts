@@ -9,8 +9,15 @@
 import { Vector2 } from "scenerystack/dot";
 import { describe, expect, it } from "vitest";
 import { CollisionsModel } from "../src/collisions/model/CollisionsModel.js";
-import { openingAngle, positionAt, solveCollision, totalsOf } from "../src/collisions/model/collisionGeometry.js";
+import {
+  openingAngle,
+  positionAt,
+  snapVelocityToGrid,
+  solveCollision,
+  totalsOf,
+} from "../src/collisions/model/collisionGeometry.js";
 import { gammaOfBeta } from "../src/common/model/kinematics.js";
+import { COLLISIONS } from "../src/RelativisticDynamicsConstants.js";
 
 describe("collision geometry", () => {
   it("returns the derivation's outcome: transverse velocities reverse, x velocities unchanged", () => {
@@ -90,5 +97,107 @@ describe("collision geometry", () => {
     expect(
       positionAt({ mass: 1, velocity: new Vector2(0.5, -0.25) }, -2).equalsEpsilon(new Vector2(-1, 0.5), 1e-12),
     ).toBe(true);
+  });
+});
+
+describe("snapVelocityToGrid", () => {
+  const snap = (v: Vector2): Vector2 => snapVelocityToGrid(v, 0.01, COLLISIONS.MAX_SPEED);
+
+  it("returns exactly to the start after stepping away and back", () => {
+    for (const step of [0.05, 0.01]) {
+      for (const n of [1, 3, 4, 7, 15]) {
+        let v = Vector2.ZERO;
+        for (let i = 0; i < n; i++) {
+          v = snap(v.plusXY(step, -step / 5));
+        }
+        expect(v.magnitude).toBeGreaterThan(0);
+        for (let i = 0; i < n; i++) {
+          v = snap(v.plusXY(-step, step / 5));
+        }
+        expect(v.x).toBe(0);
+        expect(v.y).toBeCloseTo(0, 15);
+      }
+    }
+  });
+
+  it("never exceeds the maximum speed, and can leave the rim again", () => {
+    for (let degrees = 0; degrees < 360; degrees += 7) {
+      const rim = snap(Vector2.createPolar(2, (degrees * Math.PI) / 180));
+      expect(rim.magnitude).toBeLessThanOrEqual(COLLISIONS.MAX_SPEED + 1e-7);
+      expect(rim.magnitude).toBeGreaterThan(COLLISIONS.MAX_SPEED - 0.03);
+    }
+    expect(snap(new Vector2(COLLISIONS.MAX_SPEED - 0.01, 0)).x).toBeCloseTo(0.94, 12);
+  });
+});
+
+describe("CollisionsModel clock", () => {
+  const startsInView = (model: CollisionsModel): void => {
+    const time = model.timeProperty.value;
+    expect(time).toBeLessThan(0);
+    expect(time).toBeGreaterThanOrEqual(-COLLISIONS.RUN_HALF_DURATION);
+    for (const body of model.viewStateProperty.value.incoming) {
+      const position = positionAt(body, time);
+      expect(Math.abs(position.x)).toBeLessThan(COLLISIONS.PLAY_AREA_HALF_WIDTH);
+      // The play area is 340 px by 245 px with equal scales.
+      expect(Math.abs(position.y)).toBeLessThan((COLLISIONS.PLAY_AREA_HALF_WIDTH * 245) / 340);
+    }
+  };
+
+  it("starts with both bodies in the play area, whatever the velocities, preset or frame", () => {
+    const model = new CollisionsModel();
+    startsInView(model);
+    model.velocity1Property.value = new Vector2(0, 0.9);
+    model.velocity2Property.value = new Vector2(0, -0.9);
+    startsInView(model);
+    model.frameProperty.value = "moving";
+    model.frameBetaProperty.value = -0.95;
+    startsInView(model);
+    model.applyDerivationPreset();
+    startsInView(model);
+    model.applyHeadOnPreset();
+    startsInView(model);
+  });
+
+  it("keeps a run in progress where it is when the start moves earlier", () => {
+    const model = new CollisionsModel();
+    model.timeProperty.value = -1;
+    model.velocity1Property.value = new Vector2(0.1, 0);
+    expect(model.timeProperty.value).toBe(-1);
+  });
+
+  it("plays again from the start after a finished run", () => {
+    const model = new CollisionsModel();
+    model.timeProperty.value = COLLISIONS.RUN_HALF_DURATION;
+    model.isPlayingProperty.value = true;
+    expect(model.timeProperty.value).toBe(model.startTimeProperty.value);
+  });
+
+  it("restores every input on reset", () => {
+    const model = new CollisionsModel();
+    const fresh = new CollisionsModel();
+    model.applyDerivationPreset();
+    model.mass1Property.value = 3;
+    model.mass2Property.value = 2;
+    model.modeProperty.value = "inelastic";
+    model.frameProperty.value = "moving";
+    model.isPlayingProperty.value = true;
+    model.step(1);
+    model.reset();
+    for (const key of [
+      "mass1Property",
+      "mass2Property",
+      "modeProperty",
+      "cmAngleProperty",
+      "frameProperty",
+      "frameBetaProperty",
+      "showNewtonProperty",
+      "timeProperty",
+      "isPlayingProperty",
+      "timeSpeedProperty",
+    ] as const) {
+      expect(model[key].value).toBe(fresh[key].value);
+    }
+    expect(model.velocity1Property.value.equals(fresh.velocity1Property.value)).toBe(true);
+    expect(model.velocity2Property.value.equals(fresh.velocity2Property.value)).toBe(true);
   });
 });

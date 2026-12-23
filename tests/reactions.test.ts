@@ -13,6 +13,7 @@ import { MASS_MEV } from "../src/RelativisticDynamicsConstants.js";
 import {
   availableEnergy,
   BeamConfiguration,
+  cmMotionEnergy,
   finalMass,
   initialState,
   labFinalState,
@@ -96,6 +97,20 @@ describe("final states", () => {
     }
   });
 
+  it("ties up no energy in the CM motion of a collider, and E − √s on a fixed target", () => {
+    for (const r of REACTIONS) {
+      for (let i = 0; i <= 60; i++) {
+        const K = (i / 20) * Math.max(r.target.mass, 1);
+        if (r.colliderAvailable) {
+          expect(cmMotionEnergy(r, COLLIDER, K)).toBe(0);
+        }
+        const total = totalFourMomentum(initialState(r, FIXED, K));
+        const direct = total.energy - availableEnergy(r, FIXED, K);
+        expect(Math.abs(cmMotionEnergy(r, FIXED, K) - direct)).toBeLessThan(1e-12 * total.energy);
+      }
+    }
+  });
+
   it("returns no final state below threshold", () => {
     expect(symmetricFinalState([1, 1], 1.5)).toEqual([]);
   });
@@ -119,6 +134,72 @@ describe("ThresholdsModel", () => {
     model.energyFractionProperty.value *= 0.99;
     expect(model.verdictProperty.value).toBe(Verdict.BELOW_THRESHOLD);
     expect(model.labProductsProperty.value).toEqual([]);
+  });
+
+  const cases = REACTIONS.flatMap((r) =>
+    (r.colliderAvailable ? [FIXED, COLLIDER] : [FIXED]).map((configuration) => ({ r, id: r.id, configuration })),
+  );
+  const modelFor = ({ id, configuration }: (typeof cases)[number]): ThresholdsModel => {
+    const model = new ThresholdsModel();
+    model.reactionIdProperty.value = id;
+    model.configurationProperty.value = configuration;
+    return model;
+  };
+  const productCounts = (model: ThresholdsModel): number[] => [
+    model.labProductsProperty.value.length,
+    model.cmProductsProperty.value.length,
+  ];
+
+  it.each(cases.filter(({ id }) => id !== "annihilationOnePhoton"))(
+    "draws every product in both frames after Go to threshold: $id, $configuration",
+    (testCase) => {
+      const model = modelFor(testCase);
+      model.goToThreshold();
+      expect(model.verdictProperty.value).toBe(Verdict.ALLOWED);
+      expect(productCounts(model)).toEqual([testCase.r.products.length, testCase.r.products.length]);
+    },
+  );
+
+  it.each(cases)("draws the same products in both frames across the slider: $id, $configuration", (testCase) => {
+    const model = modelFor(testCase);
+    for (let i = 0; i <= 600; i++) {
+      model.energyFractionProperty.value = i / 600;
+      const expected = model.verdictProperty.value === Verdict.ALLOWED ? testCase.r.products.length : 0;
+      expect(productCounts(model)).toEqual([expected, expected]);
+    }
+  });
+
+  it("has no threshold to go to for e⁺e⁻ → γ, and a threshold of zero for e⁺e⁻ → γγ", () => {
+    const model = new ThresholdsModel();
+    model.reactionIdProperty.value = "annihilationOnePhoton";
+    expect(model.hasThresholdProperty.value).toBe(false);
+    model.reactionIdProperty.value = "annihilationTwoPhotons";
+    expect(model.hasThresholdProperty.value).toBe(true);
+    model.goToThreshold();
+    expect(model.beamKineticEnergyProperty.value).toBe(0);
+  });
+
+  it("resolves the MeV that decides pair production beside a 194 GeV nucleus", () => {
+    const model = new ThresholdsModel();
+    model.reactionIdProperty.value = "pairProductionNucleus";
+    model.energyFractionProperty.value = 0;
+    expect(model.surplusProperty.value).toBeCloseTo(-2 * MASS_MEV.ELECTRON, 6);
+    expect(model.plotEnergyOriginProperty.value).toBe(MASS_MEV.LEAD_NUCLEUS);
+    model.energyFractionProperty.value = 1;
+    expect(model.surplusProperty.value).toBeCloseTo(4 * MASS_MEV.ELECTRON, 4);
+    model.reactionIdProperty.value = "pionProduction";
+    expect(model.plotEnergyOriginProperty.value).toBe(0);
+  });
+
+  it("restores every input on reset", () => {
+    const model = new ThresholdsModel();
+    model.reactionIdProperty.value = "muonPair";
+    model.configurationProperty.value = COLLIDER;
+    model.energyFractionProperty.value = 0.9;
+    model.reset();
+    expect(model.reactionIdProperty.value).toBe("antiproton");
+    expect(model.configurationProperty.value).toBe(FIXED);
+    expect(model.energyFractionProperty.value).toBe(0.5);
   });
 
   it("falls back to a fixed target when the reaction has no collider version", () => {

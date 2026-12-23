@@ -71,4 +71,27 @@ describe("AccelerateModel", () => {
     expect(model.particleProperty.value).toBe("electron");
     expect(model.snapshotProperty.value.kineticEnergy).toBeCloseTo(2, 6);
   });
+
+  it("restores every input on reset", () => {
+    const model = new AccelerateModel();
+    const fresh = new AccelerateModel();
+    model.particleProperty.value = "proton";
+    model.fieldProperty.value = 3;
+    model.chartQuantityProperty.value = "momentum";
+    model.showBertozziProperty.value = false;
+    model.isPlayingProperty.value = true;
+    model.step(1);
+    model.reset();
+    for (const key of [
+      "particleProperty",
+      "fieldProperty",
+      "chartQuantityProperty",
+      "showBertozziProperty",
+      "timeProperty",
+      "isPlayingProperty",
+      "timeSpeedProperty",
+    ] as const) {
+      expect(model[key].value).toBe(fresh[key].value);
+    }
+  });
 });
