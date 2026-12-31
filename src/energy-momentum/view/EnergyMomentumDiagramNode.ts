@@ -37,7 +37,7 @@ const VIEW_HEIGHT = VIEW_WIDTH / 2;
 const HYPERBOLA_SAMPLES: number = ENERGY_MOMENTUM_VIEW.HYPERBOLA_SAMPLES;
 const POINT_RADIUS: number = ENERGY_MOMENTUM_VIEW.POINT_RADIUS;
 
-/** The smallest zoom level that holds the coordinate (in units of S) farthest from the origin, with headroom. */
+/** The smallest zoom level that holds the coordinate (in units of S) farthest from the origin, with headroom.  @internal Exported for unit tests; not part of the application API. */
 export const diagramRangeFor = (largestCoordinate: number): number => {
   const needed = ENERGY_MOMENTUM.DIAGRAM_ZOOM_HEADROOM * largestCoordinate;
   return ZOOM_LEVELS.find((level) => level >= needed) ?? P_MAX;
